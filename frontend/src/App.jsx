@@ -1,3 +1,4 @@
+import Login from "./Login.jsx";
 import { useEffect, useState } from "react";
 import Trips from "./Trips.jsx";
 
@@ -56,15 +57,5 @@ export default function App() {
       </main>
     );
 
-  return (
-    <main>
-      <h1>Route Mate</h1>
-      <form onSubmit={login}>
-        <input name="email" type="email" placeholder="Email" required />
-        <input name="password" type="password" placeholder="Password" required />
-        <button>Sign in</button>
-      </form>
-      <p>{message}</p>
-    </main>
-  );
+  return <Login onSubmit={login} message={message} />;
 }

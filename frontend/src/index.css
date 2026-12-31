@@ -1,4 +1,18 @@
-body { font-family: system-ui, sans-serif; margin: 0; }
-main { max-width: 360px; margin: 0 auto; padding: 24px; }
-form { display: grid; gap: 12px; }
-input, button { font-size: 16px; padding: 12px; }
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-light-surface text-light-on-surface font-body antialiased; }
+  .material-symbols-outlined { width: 1em; overflow: hidden; }
+  /* Temporary styles for pages not yet converted */
+  main:not(.login) { @apply max-w-md mx-auto p-page-margin; }
+  main:not(.login) form { @apply grid gap-3; }
+  main:not(.login) :is(input, select) { @apply w-full rounded border-light-outline-variant; }
+  main:not(.login) button { @apply rounded bg-light-primary text-light-on-primary px-4 py-3 my-1; }
+  main:not(.login) h2 { @apply font-headline text-headline-md mt-6 mb-2; }
+  main:not(.login) article { @apply border border-light-outline-variant rounded-md p-4 my-3 bg-white; }
+}
