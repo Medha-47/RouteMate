@@ -25,3 +25,6 @@ def health():
 app.include_router(auth_router)
 from app.admin import router as admin_router
 app.include_router(admin_router)
+
+from app.trips import router as trips_router
+app.include_router(trips_router)
