@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Trips from "./Trips.jsx";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -51,6 +52,7 @@ export default function App() {
         <h1>Route Mate</h1>
         <p>Welcome, {user.name}</p>
         <button onClick={logout}>Sign out</button>
+        <Trips token={token} />
       </main>
     );
 
