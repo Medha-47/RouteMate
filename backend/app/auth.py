@@ -44,28 +44,3 @@ def login(body: Login, db=Depends(get_db)):
 def me(user: User = Depends(current_user)):
     return {"name": user.name, "email": user.email, "role": user.role}
 
-from google.auth.transport import requests as google_requests
-from google.oauth2 import id_token
-
-class GoogleLogin(BaseModel):
-    credential: str
-
-@router.post("/auth/google")
-def google_login(body: GoogleLogin, db=Depends(get_db)):
-    try:
-        info = id_token.verify_oauth2_token(
-            body.credential, google_requests.Request(), os.environ["GOOGLE_CLIENT_ID"])
-    except ValueError:
-        raise HTTPException(401, "Google sign-in failed")
-    domain = os.environ["ALLOWED_EMAIL_DOMAIN"]
-    email = info.get("email", "").lower()
-    if not info.get("email_verified") or info.get("hd") != domain or not email.endswith("@" + domain):
-        raise HTTPException(403, "Use your college email")
-    user = db.scalar(select(User).where(User.email == email))
-    if not user:
-        user = User(email=email, name=info.get("name", "Student"))
-        db.add(user)
-        db.commit()
-    if user.is_blocked:
-        raise HTTPException(403, "Account blocked")
-    return {"token": make_token(user)}
