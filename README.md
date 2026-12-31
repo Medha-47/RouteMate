@@ -144,7 +144,7 @@ The demo uses made-up data. No real student information is included, and no real
 
 | Tool | Used for |
 |---|---|
-| `<add each other tool used>` | `<purpose>` |
+| Google Stitch | Screem Design |
 
 ## Open-source credits
 
