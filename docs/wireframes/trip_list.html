@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route Mate — Trip List</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F7',
+        'light-on-background': '#261814',
+        'light-surface': '#FCF9F7',
+        'light-surface-dim': '#EED5CD',
+        'light-surface-bright': '#FFF8F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF1ED',
+        'light-surface-container': '#FFE9E3',
+        'light-surface-container-high': '#FCE3DB',
+        'light-surface-container-highest': '#F7DDD6',
+        'light-on-surface': '#261814',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E1BFB5',
+        'light-inverse-surface': '#3C2D28',
+        'light-inverse-on-surface': '#FFEDE8',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1D100C',
+        'dark-on-background': '#F7DDD6',
+        'dark-surface': '#1D100C',
+        'dark-surface-dim': '#1D100C',
+        'dark-surface-bright': '#463631',
+        'dark-surface-container-lowest': '#170B08',
+        'dark-surface-container-low': '#261814',
+        'dark-surface-container': '#2A1C18',
+        'dark-surface-container-high': '#352722',
+        'dark-surface-container-highest': '#41312C',
+        'dark-on-surface': '#F7DDD6',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#59413A',
+        'dark-inverse-surface': '#F7DDD6',
+        'dark-inverse-on-surface': '#3C2D28',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-md mx-auto bg-light-surface px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_taxi</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">Route Mate</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Shared student cabs</span>
+        </div>
+      </div>
+
+      <span id="trip-count-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">
+        3 trips
+      </span>
+    </header>
+
+    <!-- Destination & Date Filters -->
+    <section aria-label="Trip filters" class="flex flex-col gap-gutter-md">
+      <!-- Destination Filter -->
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Destination</span>
+        <div class="grid grid-cols-3 gap-gutter-sm" role="group" aria-label="Filter by destination">
+          <button type="button" data-filter-dest="all" aria-pressed="true" class="dest-filter-btn min-h-[44px] px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-primary text-light-on-primary flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-md" data-design-text-token="label-md">All</span>
+          </button>
+          <button type="button" data-filter-dest="airport" aria-pressed="false" class="dest-filter-btn min-h-[44px] px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flight_takeoff</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Airport</span>
+          </button>
+          <button type="button" data-filter-dest="station" aria-pressed="false" class="dest-filter-btn min-h-[44px] px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">train</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Station</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Date Filter -->
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Date</span>
+        <div class="grid grid-cols-2 gap-gutter-sm" role="group" aria-label="Filter by date">
+          <button type="button" data-filter-date="all" aria-pressed="true" class="date-filter-btn min-h-[44px] px-gutter-md py-gutter-xs rounded border border-light-primary bg-light-primary text-light-on-primary flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-md" data-design-text-token="label-md">All dates</span>
+          </button>
+          <button type="button" data-filter-date="today" aria-pressed="false" class="date-filter-btn min-h-[44px] px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Today · Dec 30</span>
+          </button>
+          <button type="button" data-filter-date="tomorrow" aria-pressed="false" class="date-filter-btn min-h-[44px] px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Tomorrow · Dec 31</span>
+          </button>
+          <button type="button" data-filter-date="jan1" aria-pressed="false" class="date-filter-btn min-h-[44px] px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Thu · Jan 1</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Feedback Toast -->
+    <div id="action-toast" role="status" aria-live="polite" hidden class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check_circle</span>
+      <span id="action-toast-text" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md"></span>
+    </div>
+
+    <!-- Trip Cards List -->
+    <section aria-label="Available trips" class="flex flex-col gap-gutter-md">
+      <div id="trip-cards-container" class="flex flex-col gap-gutter-md">
+
+        <!-- Trip Card 1 -->
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-dest="airport" data-date="today" class="trip-card w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">flight_takeoff</span>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Airport Terminal 2</h2>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">From North Hostel Gate</p>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface shrink-0 tabular-nums" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">group</span>
+              <span>2 seats left</span>
+            </span>
+          </header>
+
+          <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">schedule</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">04:30 PM</span>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Today, Dec 30</span>
+          </div>
+
+          <footer class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" data-share-trip="Airport Terminal 2 at 04:30 PM" class="share-btn col-span-1 min-h-[48px] px-gutter-sm py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Share</span>
+            </button>
+            <button type="button" data-join-trip="Airport Terminal 2" class="join-btn col-span-2 min-h-[48px] px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Join cab</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Trip Card 2 -->
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-dest="station" data-date="today" class="trip-card w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">train</span>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Central Railway Station</h2>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">From Main Campus Gate</p>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface shrink-0 tabular-nums" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">group</span>
+              <span>1 seat left</span>
+            </span>
+          </header>
+
+          <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">schedule</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">07:15 PM</span>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Today, Dec 30</span>
+          </div>
+
+          <footer class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" data-share-trip="Central Railway Station at 07:15 PM" class="share-btn col-span-1 min-h-[48px] px-gutter-sm py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Share</span>
+            </button>
+            <button type="button" data-join-trip="Central Railway Station" class="join-btn col-span-2 min-h-[48px] px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Join cab</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Trip Card 3 -->
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-dest="airport" data-date="tomorrow" class="trip-card w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">flight_takeoff</span>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Airport Terminal 1</h2>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">From Engineering Block</p>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface shrink-0 tabular-nums" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">group</span>
+              <span>3 seats left</span>
+            </span>
+          </header>
+
+          <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">schedule</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">06:00 AM</span>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Tomorrow, Dec 31</span>
+          </div>
+
+          <footer class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" data-share-trip="Airport Terminal 1 at 06:00 AM" class="share-btn col-span-1 min-h-[48px] px-gutter-sm py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Share</span>
+            </button>
+            <button type="button" data-join-trip="Airport Terminal 1" class="join-btn col-span-2 min-h-[48px] px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Join cab</span>
+            </button>
+          </footer>
+        </article>
+
+      </div>
+
+      <!-- Empty State (shown when filters match 0 trips) -->
+      <article id="empty-state" hidden class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+        <div class="w-12 h-12 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">directions_car</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-light-on-surface text-balance" data-design-text-token="headline-md">No cabs for this filter</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            No students have posted a ride for this destination and date yet.
+          </p>
+        </div>
+        <button id="reset-filters-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[52px] px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Show all trips</span>
+        </button>
+      </article>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      let activeDest = 'all';
+      let activeDate = 'all';
+
+      const destBtns = document.querySelectorAll('.dest-filter-btn');
+      const dateBtns = document.querySelectorAll('.date-filter-btn');
+      const cards = document.querySelectorAll('.trip-card');
+      const emptyState = document.getElementById('empty-state');
+      const countBadge = document.getElementById('trip-count-badge');
+      const resetBtn = document.getElementById('reset-filters-btn');
+      const toast = document.getElementById('action-toast');
+      const toastText = document.getElementById('action-toast-text');
+
+      function showToast(msg) {
+        if (!toast || !toastText) return;
+        toastText.textContent = msg;
+        toast.hidden = false;
+      }
+
+      function setActiveStyle(buttons, attr, activeValue) {
+        buttons.forEach(function (btn) {
+          const isMatch = btn.getAttribute(attr) === activeValue;
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+          if (isMatch) {
+            btn.classList.remove('border-light-outline-variant', 'bg-light-surface-container-lowest', 'text-light-on-surface', 'hover:bg-light-surface-container-low');
+            btn.classList.add('border-light-primary', 'bg-light-primary', 'text-light-on-primary');
+          } else {
+            btn.classList.remove('border-light-primary', 'bg-light-primary', 'text-light-on-primary');
+            btn.classList.add('border-light-outline-variant', 'bg-light-surface-container-lowest', 'text-light-on-surface', 'hover:bg-light-surface-container-low');
+          }
+        });
+      }
+
+      function applyFilters() {
+        let visibleCount = 0;
+        cards.forEach(function (card) {
+          const matchDest = activeDest === 'all' || card.getAttribute('data-dest') === activeDest;
+          const matchDate = activeDate === 'all' || card.getAttribute('data-date') === activeDate;
+          const show = matchDest && matchDate;
+          card.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyState) {
+          emptyState.hidden = visibleCount > 0;
+        }
+        if (countBadge) {
+          countBadge.textContent = visibleCount === 1 ? '1 trip' : visibleCount + ' trips';
+        }
+      }
+
+      destBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeDest = btn.getAttribute('data-filter-dest') || 'all';
+          setActiveStyle(destBtns, 'data-filter-dest', activeDest);
+          applyFilters();
+        });
+      });
+
+      dateBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeDate = btn.getAttribute('data-filter-date') || 'all';
+          setActiveStyle(dateBtns, 'data-filter-date', activeDate);
+          applyFilters();
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          activeDest = 'all';
+          activeDate = 'all';
+          setActiveStyle(destBtns, 'data-filter-dest', 'all');
+          setActiveStyle(dateBtns, 'data-filter-date', 'all');
+          applyFilters();
+        });
+      }
+
+      document.querySelectorAll('.share-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const label = btn.getAttribute('data-share-trip') || 'trip';
+          showToast('Invite link copied for ' + label + '.');
+        });
+      });
+
+      document.querySelectorAll('.join-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const dest = btn.getAttribute('data-join-trip') || 'cab';
+          showToast('Seat requested for ' + dest + '.');
+        });
+      });
+
+      applyFilters();
+    })();
+  </script>
+
+
+</body></html>
