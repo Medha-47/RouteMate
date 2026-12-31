@@ -1,0 +1,45 @@
+import os
+from datetime import datetime, timedelta, timezone
+import bcrypt
+import jwt
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from pydantic import BaseModel
+from sqlalchemy import select
+from app.db import get_db
+from app.models import User
+
+router = APIRouter()
+bearer = HTTPBearer()
+SECRET = os.environ["JWT_SECRET"]
+
+class Login(BaseModel):
+    email: str
+    password: str
+
+def make_token(user):
+    expires = datetime.now(timezone.utc) + timedelta(hours=12)
+    return jwt.encode({"sub": str(user.id), "exp": expires}, SECRET, algorithm="HS256")
+
+def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer), db=Depends(get_db)):
+    try:
+        data = jwt.decode(creds.credentials, SECRET, algorithms=["HS256"])
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Please sign in again")
+    user = db.get(User, int(data["sub"]))
+    if not user or user.is_blocked:
+        raise HTTPException(401, "Account unavailable")
+    return user
+
+@router.post("/auth/login")
+def login(body: Login, db=Depends(get_db)):
+    user = db.scalar(select(User).where(User.email == body.email.lower()))
+    if not user or not user.password_hash or not bcrypt.checkpw(
+        body.password.encode(), user.password_hash.encode()
+    ):
+        raise HTTPException(401, "Wrong email or password")
+    return {"token": make_token(user)}
+
+@router.get("/me")
+def me(user: User = Depends(current_user)):
+    return {"name": user.name, "email": user.email, "role": user.role}

@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine, text
+from app.auth import router as auth_router
 
 load_dotenv()
 url = os.environ["DATABASE_URL"].replace("postgresql://", "postgresql+psycopg://", 1)
@@ -21,3 +22,4 @@ def health():
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
     return {"status": "ok", "database": "connected"}
+app.include_router(auth_router)
