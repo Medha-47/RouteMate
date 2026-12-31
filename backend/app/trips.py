@@ -78,3 +78,20 @@ def join_trip(trip_id: int, user: User = Depends(current_user), db=Depends(get_d
         db.add(Booking(trip_id=trip_id, user_id=user.id))
     db.commit()
     return {"ok": True}
+
+@router.post("/{trip_id}/cancel")
+def cancel_booking(trip_id: int, user: User = Depends(current_user), db=Depends(get_db)):
+    trip = lock_trip(db, trip_id)
+    booking = find_booking(db, trip_id, user.id)
+    if not booking or booking.status != "joined":
+        raise HTTPException(404, "You are not on this trip")
+    booking.status = "cancelled"
+    db.flush()
+    remaining = db.scalar(select(Booking).where(
+        Booking.trip_id == trip_id, Booking.status == "joined").order_by(Booking.id))
+    if not remaining:
+        trip.status = "cancelled"
+    elif trip.owner_id == user.id:
+        trip.owner_id = remaining.user_id
+    db.commit()
+    return {"ok": True}
