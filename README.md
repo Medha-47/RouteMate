@@ -4,7 +4,7 @@ Campus ride-sharing: students find people travelling the same way, share a ride 
 
 | Live app | API docs | Demo video |
 |---|---|---|
-| https://route-mate-sigma.vercel.app | https://routemate-xmrf.onrender.com/docs | `<add link>` |
+| https://route-mate-sigma.vercel.app | https://routemate-xmrf.onrender.com/docs | [Watch the demo](https://drive.google.com/file/d/1j5rJYCKcEHGujYy_Sq4gNLhdC7q54IxL/view?usp=drivesdk) |
 
 The free backend sleeps when idle, so the first request can take about a minute.
 
