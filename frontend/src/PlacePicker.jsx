@@ -62,11 +62,23 @@ export default function PlacePicker({ token, label, placeholder, onPick, initial
         setResults(features.map((f) => ({ name: label_of(f.properties), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] })));
         setNote(features.length ? "" : "No places found. Try the map.");
       } catch (e) {
-        if (e.name !== "AbortError") setNote("Suggestions unavailable. Use the map.");
+        if (e.name !== "AbortError") setNote("Suggestions unavailable. Tap Search instead.");
       }
     }, 500);
     return () => { clearTimeout(timer); stop.abort(); };
   }, [typed]);
+
+  // Backup search through our backend. Runs only on Enter or a tap, never while typing.
+  async function search() {
+    if (text.trim().length < 3) return setNote("Type at least 3 letters.");
+    setNote("Searching...");
+    const r = await fetch(`${import.meta.env.VITE_API_URL}/maps/places?q=${encodeURIComponent(text.trim())}`,
+      { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+    if (!r?.ok) return setNote("Search failed. Use the map.");
+    const found = await r.json();
+    setResults(found);
+    setNote(found.length ? "" : "No places found. Try a shorter name or the map.");
+  }
 
   function pick(p) {
     setText(p.name.slice(0, 80));
@@ -95,7 +107,7 @@ export default function PlacePicker({ token, label, placeholder, onPick, initial
       <div className="relative">
         <input className={`${field} pr-12`} aria-label={label} placeholder={placeholder} value={text}
           onChange={(e) => { setText(e.target.value); setTyped(e.target.value); onPick(null); }}
-          onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }} />
         <button type="button" aria-label={`Choose ${label} on map`} className="absolute right-0 top-0 h-12 w-12" onClick={() => setModal(true)}>📍</button>
         {list.length > 0 && (
           <div className="absolute z-30 inset-x-0 bg-white border border-light-outline-variant rounded-md shadow-lg">
@@ -108,6 +120,7 @@ export default function PlacePicker({ token, label, placeholder, onPick, initial
       <div className="flex gap-gutter-md text-label-sm underline">
         {locate && <button type="button" onClick={here}>◎ Use my current location</button>}
         <button type="button" onClick={() => setModal(true)}>Choose on map</button>
+        <button type="button" onClick={search}>Search</button>
       </div>
       {note && <p className="text-label-sm" role="status">{note}</p>}
       {modal && <MapModal token={token} onClose={() => setModal(false)} onConfirm={pick} />}
