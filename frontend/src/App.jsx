@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Login from "./Login.jsx";
 import Admin from "./pages/Admin.jsx";
-import Match from "./pages/Match.jsx";
 import MyRides from "./pages/MyRides.jsx";
 import PostTrip from "./pages/PostTrip.jsx";
 import TripDetails from "./pages/TripDetails.jsx";
@@ -68,13 +67,12 @@ export default function App() {
   const admin = user.role === "admin";
   const [, name, id] = hash.split("/");
   const page = name && name !== "login" ? name : admin ? "admin" : "trips";
-  const links = [["trips", "Trips", "local_taxi"], ["post", "Post", "add_circle"], ["match", "On my way", "route"], ["rides", "My rides", "list"]];
+  const links = [["trips", "Find Rides", "local_taxi"], ["post", "Post a Ride", "add_circle"], ["rides", "My Crew / My Rides", "confirmation_number"]];
   if (admin) links.push(["admin", "Admin", "shield"]);
 
   let content;
   if (page === "post") content = <PostTrip token={token} />;
   else if (page === "trip") content = <TripDetails key={id} token={token} id={Number(id)} />;
-  else if (page === "match") content = <Match token={token} />;
   else if (page === "rides") content = <MyRides token={token} />;
   else if (page === "admin" && admin) content = <Admin token={token} />;
   else content = <TripList token={token} />;

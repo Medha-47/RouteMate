@@ -5,6 +5,12 @@ export default function TripDetails({ token, id }) {
   const t = trips?.find((x) => x.id === id);
   const { data: pickups } = useApi(token, `/maps/pickups/${id}`);
 
+  function join() {
+    const leg = JSON.parse(sessionStorage.getItem("leg") || "null");
+    if (leg?.ids.includes(id)) send(`/maps/join/${id}`, "Seat booked", leg);
+    else send(`/trips/${id}/join`, "Seat booked");
+  }
+
   return (
     <>
       <Header title="Trip details" back="trips" right={t && <Badge>{t.seats_left > 0 ? "Open" : "Trip full"}</Badge>} />
@@ -32,7 +38,7 @@ export default function TripDetails({ token, id }) {
           ))}
           {t.needs_confirm && <button className={primary} onClick={() => send(`/trips/${t.id}/confirm`, "Seat confirmed")}>Confirm my seat</button>}
           {!t.joined && (
-            <button className={primary} disabled={t.seats_left <= 0} onClick={() => send(`/trips/${t.id}/join`, "Seat booked")}>
+            <button className={primary} disabled={t.seats_left <= 0} onClick={join}>
               {t.seats_left > 0 ? "Join" : "Trip full"}
             </button>
           )}

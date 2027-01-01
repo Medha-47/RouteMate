@@ -3,8 +3,9 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { field, secondary } from "./ui.jsx";
 
-export default function PlacePicker({ token, label, onPick }) {
-  const [text, setText] = useState("");
+export default function PlacePicker({ token, label, onPick, initial, locate }) {
+  const [text, setText] = useState(initial?.name.slice(0, 80) || "");
+  const [open, setOpen] = useState(false);
   const [results, setResults] = useState([]);
   const [note, setNote] = useState("");
 
@@ -38,9 +39,19 @@ export default function PlacePicker({ token, label, onPick }) {
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: "© OpenStreetMap contributors",
     }).addTo(map.current);
+    if (initial) show(initial.lat, initial.lon, 14);
     map.current.on("click", (e) => tapped.current(e));
     return () => map.current.remove();
   }, []);
+
+  useEffect(() => { if (open) map.current.invalidateSize(); }, [open]);
+
+  function here() {
+    setNote("Finding you...");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => { const latlng = L.latLng(coords.latitude, coords.longitude); map.current.setView(latlng, 15); tapped.current({ latlng }); },
+      () => setNote("Location unavailable. Search or use the map."));
+  }
 
   async function find() {
     setNote("Searching...");
@@ -59,12 +70,16 @@ export default function PlacePicker({ token, label, onPick }) {
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); find(); } }} />
         <button type="button" className={secondary} onClick={find}>Find</button>
       </div>
-      <p className="text-label-sm">{note || "Search, or tap the map"}</p>
+      <p className="text-label-sm">{note || "Type a place and tap Find"}</p>
       {results.map((p) => (
         <button type="button" key={p.name} className="text-left text-label-md underline"
           onClick={() => { setText(p.name.slice(0, 80)); setResults([]); setNote("✓ Selected"); show(p.lat, p.lon, 15); onPick(p); }}>{p.name}</button>
       ))}
-      <div ref={box} className="h-56 w-full rounded-md border border-light-outline-variant isolate" />
+      <div className="flex gap-gutter-md text-label-md underline">
+        <button type="button" onClick={() => setOpen(!open)}>🗺️ {open ? "Hide map" : "Choose on map"}</button>
+        {locate && <button type="button" onClick={here}>📡 Use my location</button>}
+      </div>
+      <div ref={box} style={{ display: open ? "block" : "none" }} className="h-56 w-full rounded-md border border-light-outline-variant isolate" />
     </div>
   );
 }

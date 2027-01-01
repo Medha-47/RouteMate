@@ -16,9 +16,9 @@ export default function PostTrip({ token }) {
     e.preventDefault();
     if (!from || !to) return setNote("Use Find and pick both places");
     setNote("");
-    const { date, time } = Object.fromEntries(new FormData(e.target));
+    const { date, time, women } = Object.fromEntries(new FormData(e.target));
     const result = await send("/trips", "Trip posted", {
-      origin, destination, seats, fare: Number(fare), departs_at: new Date(`${date}T${time}`).toISOString(),
+      origin, destination, seats, women_only: !!women, fare: Number(fare), departs_at: new Date(`${date}T${time}`).toISOString(),
     });
     if (!result) return;
     await send(`/maps/route/${result.id}`, "Route saved", { from_lat: from.lat, from_lon: from.lon, to_lat: to.lat, to_lon: to.lon });
@@ -27,7 +27,7 @@ export default function PostTrip({ token }) {
 
   return (
     <>
-      <Header title="Post a trip" subtitle="Share cab details with students" back="trips" />
+      <Header title="Post a Ride" subtitle="Share cab details with students" back="trips" />
       <form onSubmit={post} className="flex flex-col gap-gutter-md">
         <PlacePicker token={token} label="Pickup point" onPick={(p) => { setFrom(p); setOrigin(p ? p.name.slice(0, 80) : ""); }} />
         <PlacePicker token={token} label="Destination" onPick={(p) => { setTo(p); setDestination(p ? p.name.slice(0, 80) : ""); }} />
@@ -51,6 +51,7 @@ export default function PostTrip({ token }) {
           <span>Share if all seats fill</span>
           <span className="text-light-primary">₹{Math.ceil((Number(fare) || 0) / seats)}</span>
         </p>
+        <label className="text-label-md flex items-center gap-gutter-sm"><input type="checkbox" name="women" />Female-only ride</label>
         <Status message={note || message} />
         <button className={primary}>Post trip</button>
       </form>

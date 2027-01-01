@@ -48,3 +48,12 @@ class Pickup(Base):
     booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id"), primary_key=True)
     place: Mapped[str]
     eta: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+class Gender(Base):
+    __tablename__ = "genders"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    gender: Mapped[str]
+
+class WomenOnly(Base):
+    __tablename__ = "women_only"
+    trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id"), primary_key=True)

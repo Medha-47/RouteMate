@@ -5,10 +5,20 @@ from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import func, select
 from app.auth import current_user
 from app.db import engine, get_db
-from app.models import Booking, Confirmation, Pickup, Trip, User
+from app.models import Booking, Confirmation, Pickup, Trip, User, Gender, WomenOnly
+from app.signup import Profile
 
 router = APIRouter(prefix="/trips")
 Confirmation.__table__.create(engine, checkfirst=True)
+Gender.__table__.create(engine, checkfirst=True)
+WomenOnly.__table__.create(engine, checkfirst=True)
+
+def is_female(db, user_id):
+    row = db.get(Gender, user_id)
+    return bool(row and row.gender == "female")
+
+class MyGender(BaseModel):
+    gender: str = Field(pattern="^(female|male|unspecified)$")
 
 # Riders confirm from 24 hours before departure. Unconfirmed seats are released 3 hours before.
 CONFIRM_FROM = timedelta(hours=24)
@@ -53,6 +63,7 @@ class NewTrip(BaseModel):
     departs_at: AwareDatetime
     seats: int = Field(ge=2, le=6)
     fare: int = Field(gt=0, le=20000)
+    women_only: bool = False
 
 @router.post("", status_code=201)
 def post_trip(body: NewTrip, user: User = Depends(current_user), db=Depends(get_db)):
@@ -63,9 +74,13 @@ def post_trip(body: NewTrip, user: User = Depends(current_user), db=Depends(get_
         Trip.owner_id == user.id, Trip.status == "open", Trip.departs_at > now))
     if active >= 5:
         raise HTTPException(429, "You already have 5 upcoming trips")
-    trip = Trip(owner_id=user.id, **body.model_dump())
+    trip = Trip(owner_id=user.id, **body.model_dump(exclude={"women_only"}))
     db.add(trip)
     db.flush()
+    if body.women_only:
+        if not is_female(db, user.id):
+            raise HTTPException(403, "Female-only rides need a female host. Set your gender on Find Rides.")
+        db.add(WomenOnly(trip_id=trip.id))
     booking = Booking(trip_id=trip.id, user_id=user.id)
     db.add(booking)
     db.flush()
@@ -85,11 +100,19 @@ def list_trips(user: User = Depends(current_user), db=Depends(get_db)):
         riders = db.execute(select(User.id, User.name, Booking.id.label("booking_id"))
             .join(Booking, Booking.user_id == User.id)
             .order_by(Booking.id).where(Booking.trip_id == t.id, Booking.status == "joined")).all()
+        women_only = db.get(WomenOnly, t.id) is not None
+        if women_only and not is_female(db, user.id):
+            continue
+        genders = [getattr(db.get(Gender, r.id), "gender", "unspecified") for r in riders]
         mine = find_booking(db, t.id, user.id)
         joined = bool(mine and mine.status == "joined")
         confirmed = joined and db.get(Confirmation, mine.id) is not None
         result.append({
             "confirmed": confirmed,
+            "women_only": women_only,
+            "female": genders.count("female"), "male": genders.count("male"),
+            "host": next((r.name for r in riders if r.id == t.owner_id), ""),
+            "verified": db.get(Profile, t.owner_id) is not None,
             "needs_confirm": joined and not confirmed and t.departs_at <= now + CONFIRM_FROM,
             "id": t.id, "origin": t.origin, "destination": t.destination,
             "departs_at": t.departs_at, "seats_left": t.seats - len(riders),
@@ -113,13 +136,11 @@ def my_rides(user: User = Depends(current_user), db=Depends(get_db)):
     result = []
     for booking, t in rows:
         cancelled = booking.status != "joined" or t.status != "open"
-        if not cancelled and t.departs_at <= now:
-            continue
         confirmed = db.get(Confirmation, booking.id) is not None
         result.append({
             "id": t.id, "origin": t.origin, "destination": t.destination,
-            "departs_at": t.departs_at, "cancelled": cancelled, "confirmed": confirmed,
-            "needs_confirm": not cancelled and not confirmed and t.departs_at <= now + CONFIRM_FROM,
+            "departs_at": t.departs_at, "cancelled": cancelled, "completed": not cancelled and t.departs_at <= now, "confirmed": confirmed,
+            "needs_confirm": t.departs_at > now and not cancelled and not confirmed and t.departs_at <= now + CONFIRM_FROM,
             "share": ceil(t.fare / max(count_riders(db, t.id), 1)),
         })
     return result
@@ -147,6 +168,8 @@ def join_trip(trip_id: int, user: User = Depends(current_user), db=Depends(get_d
         raise HTTPException(409, "You already joined this trip")
     if count_riders(db, trip_id) >= trip.seats:
         raise HTTPException(409, "Trip is full")
+    if db.get(WomenOnly, trip_id) and not is_female(db, user.id):
+        raise HTTPException(403, "This ride is female-only")
     if booking:
         booking.status = "joined"
     else:
@@ -177,5 +200,15 @@ def confirm_seat(trip_id: int, user: User = Depends(current_user), db=Depends(ge
     if trip.departs_at > datetime.now(timezone.utc) + CONFIRM_FROM:
         raise HTTPException(400, "Confirmation opens 24 hours before departure")
     confirm(db, booking)
+    db.commit()
+    return {"ok": True}
+
+@router.get("/gender")
+def my_gender(user: User = Depends(current_user), db=Depends(get_db)):
+    return {"gender": getattr(db.get(Gender, user.id), "gender", "unspecified")}
+
+@router.post("/gender")
+def set_gender(body: MyGender, user: User = Depends(current_user), db=Depends(get_db)):
+    db.merge(Gender(user_id=user.id, gender=body.gender))
     db.commit()
     return {"ok": True}

@@ -95,11 +95,12 @@ def match(leg: Leg = Depends(), user: User = Depends(current_user), db=Depends(g
         Trip.status == "open", Trip.departs_at > datetime.now(timezone.utc)).order_by(Trip.departs_at)).all()
     result = []
     for trip, route in rows:
-        found, booking = fit(trip, route.points, leg), find_booking(db, trip.id, user.id)
-        riders = count_riders(db, trip.id)
-        if found and riders < trip.seats and not (booking and booking.status == "joined"):
-            result.append({"id": trip.id, "origin": trip.origin, "destination": trip.destination,
-                           "eta": found[0], "off_km": found[1], "share": math.ceil(trip.fare / (riders + 1))})
+        found = fit(trip, route.points, leg)
+        if found:
+            starts = km(leg.from_lat, leg.from_lon, *route.points[0][:2]) <= 1
+            ends = km(leg.to_lat, leg.to_lon, *route.points[-1][:2]) <= 1
+            badge = "perfect" if starts and ends else "same" if ends else "near"
+            result.append({"id": trip.id, "eta": found[0], "badge": badge})
     return result
 
 class PickupJoin(Leg):

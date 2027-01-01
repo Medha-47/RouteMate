@@ -9,9 +9,9 @@ export default function MyRides({ token }) {
 
   return (
     <>
-      <Header title="My rides" subtitle="Your booked and cancelled cabs" right={<Badge>{count(false)} upcoming</Badge>} />
+      <Header title="My Crew / My Rides" subtitle="Your booked and cancelled cabs" right={<Badge>{rides?.filter((r) => !r.cancelled && !r.completed).length ?? 0} upcoming</Badge>} />
       <div className="grid grid-cols-2 gap-gutter-sm">
-        <button className={cancelled ? secondary : primary} onClick={() => setCancelled(false)}>Upcoming ({count(false)})</button>
+        <button className={cancelled ? secondary : primary} onClick={() => setCancelled(false)}>Rides ({count(false)})</button>
         <button className={cancelled ? primary : secondary} onClick={() => setCancelled(true)}>Cancelled ({count(true)})</button>
       </div>
       <Status message={message} />
@@ -19,9 +19,9 @@ export default function MyRides({ token }) {
       <div className="grid gap-gutter-md md:grid-cols-2 lg:grid-cols-3 items-start">
       {shown?.map((r) => (
         <article key={r.id} className={card}>
-          <TripHead trip={r} right={<Badge>{r.cancelled ? "Cancelled" : r.needs_confirm ? "Needs confirm" : r.confirmed ? "Confirmed" : "Booked"}</Badge>} />
+          <TripHead trip={r} right={<Badge>{r.cancelled ? "Cancelled" : r.completed ? "Completed" : r.needs_confirm ? "Needs confirm" : r.confirmed ? "Confirmed" : "Booked"}</Badge>} />
           <p className="text-body-md">{when(r.departs_at)}{!r.cancelled && ` · ₹${r.share} per rider`}</p>
-          {!r.cancelled && (
+          {!r.cancelled && !r.completed && (
             <div className="grid grid-cols-2 gap-gutter-sm">
               <button className={secondary} onClick={() => send(`/trips/${r.id}/cancel`, "Seat cancelled")}>Cancel</button>
               {r.needs_confirm

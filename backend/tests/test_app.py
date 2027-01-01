@@ -51,3 +51,9 @@ print("ALL TESTS PASSED")
 mine = c.get("/trips/mine", headers=H[0])
 assert mine.status_code == 200 and any(r["cancelled"] for r in mine.json())  # my rides
 print("MY RIDES TEST PASSED")
+g=post(48)
+assert c.post("/trips/gender",headers=H[0],json={"gender":"female"}).status_code==200
+w=c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Airport","women_only":True,"departs_at":(datetime.now(timezone.utc)+timedelta(hours=50)).isoformat(),"seats":3,"fare":900}).json()["id"]
+assert c.post(f"/trips/{w}/join",headers=H[1]).status_code==403
+assert get(g,0)["female"]==1 and all(t["id"]!=w for t in c.get("/trips",headers=H[1]).json())
+print("GENDER TESTS PASSED")
