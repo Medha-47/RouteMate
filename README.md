@@ -18,7 +18,7 @@ Students arrange off-campus rides through scattered WhatsApp posts. Matches get 
 - **Works with partial adoption:** share a ride link in an existing WhatsApp group; classmates sign up and join from it.
 
 ### Notifications and users who don't respond
-Riders with real email addresses are emailed when someone joins, a seat is cancelled or released, their seat is confirmed, or an admin cancels the ride. Delivery is best-effort. Riders confirm within 24 hours of departure, and unconfirmed seats are released 3 hours before (applied on the next request to the app).
+Email is used only for sign-up and password-reset codes. There are no ride notifications. Riders confirm within 24 hours of departure, and unconfirmed seats are released 3 hours before (applied on the next request to the app).
 
 ## User journey
 Sign up or sign in → Search or post a ride → Join → Confirm → Cancel if needed → Fare updates
@@ -30,6 +30,7 @@ Sign up or sign in → Search or post a ride → Join → Confirm → Cancel if 
 - Registration asks for name, college, year, section, roll number, gender (required) and password.
 - Sign in with student ID or college email, show or hide password, and Remember me.
 - Forgot password using an email code.
+- Hosts can add a driver name and number, visible only to riders who joined that ride.
 - Sign out with a confirmation popup.
 
 ### Finding a ride

@@ -29,6 +29,13 @@ export default function TripDetails({ token, id }) {
             <p className="text-title-md">₹{t.share} per rider now</p>
             <p className="text-label-md">Vehicle: {t.vehicle}</p>
           </article>
+          {t.driver && (
+            <section className={card}>
+              <h2 className="font-title text-title-md">Driver</h2>
+              <p className="text-body-md">{t.driver.name}</p>
+              <a className="underline text-body-md" href={`tel:${t.driver.phone.replace(/ /g, "")}`}>📞 {t.driver.phone}</a>
+            </section>
+          )}
           <section className={card}>
             <h2 className="font-title text-title-md">Riders ({t.riders.length} of {t.seats})</h2>
             {t.rider_info.map((r, i) => (

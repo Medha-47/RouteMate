@@ -4,6 +4,8 @@ const API = import.meta.env.VITE_API_URL;
 const field = "w-full min-h-[48px] rounded border-light-outline-variant bg-white focus:border-light-primary focus:ring-light-primary";
 const button = "w-full min-h-[52px] rounded bg-light-primary text-light-on-primary text-label-lg disabled:opacity-50";
 
+const labels = { email: "email", code: "6-digit code", name: "full name (2+ characters)", year: "year", college: "college name", section: "section", roll_no: "roll number", password: "password (8+ characters)" };
+
 export default function Signup({ onBack }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
@@ -21,7 +23,8 @@ export default function Signup({ onBack }) {
       });
       const data = await r.json();
       if (r.ok) return data;
-      setMessage(typeof data.detail === "string" ? data.detail : "Check your details. Password needs 8 characters.");
+      setMessage(typeof data.detail === "string" ? data.detail
+        : `Please check: ${(data.detail || []).map((d) => labels[d.loc.at(-1)] || d.loc.at(-1)).join(", ") || "your details"}`);
     } catch {
       setMessage("Cannot reach the server");
     } finally {
@@ -61,8 +64,8 @@ export default function Signup({ onBack }) {
       ) : (
         <form onSubmit={finish} className="flex flex-col gap-gutter-md">
           <p className="text-body-md">Code sent to {email}</p>
-          <input name="code" inputMode="numeric" maxLength="6" placeholder="6-digit code" aria-label="Code" className={field} required />
-          <input name="name" placeholder="Full name" aria-label="Full name" className={field} required />
+          <input name="code" pattern="[0-9]{6}" inputMode="numeric" maxLength="6" placeholder="6-digit code" aria-label="Code" className={field} required />
+          <input name="name" minLength="2" maxLength="60" placeholder="Full name" aria-label="Full name" className={field} required />
           <select name="year" aria-label="Year" className={field} defaultValue="" required>
             <option value="" disabled>Year of study</option>
             {[1, 2, 3, 4, 5].map((y) => <option key={y} value={y}>Year {y}</option>)}
@@ -71,8 +74,8 @@ export default function Signup({ onBack }) {
             <option value="" disabled>Gender</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option>
           </select>
           <input name="college" placeholder="College name" aria-label="College name" minLength="2" maxLength="100" className={field} required />
-          <input name="section" placeholder="Section" aria-label="Section" className={field} required />
-          <input name="roll_no" placeholder="Roll number" aria-label="Roll number" className={field} required />
+          <input name="section" maxLength="10" placeholder="Section" aria-label="Section" className={field} required />
+          <input name="roll_no" minLength="2" maxLength="30" placeholder="Roll number" aria-label="Roll number" className={field} required />
           <input name="password" type="password" minLength="8" autoComplete="new-password" placeholder="Password (8+ characters)" aria-label="Password" className={field} required />
           <input name="confirm" type="password" autoComplete="new-password" placeholder="Confirm password" aria-label="Confirm password" className={field} required />
           <label className="flex gap-gutter-sm text-body-md">

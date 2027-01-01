@@ -9,7 +9,7 @@ from app.auth import current_user
 from app.db import Base, engine, get_db
 from app.models import AuditLog, Booking, Trip, User, Gender
 from app.signup import Profile, Otp, College
-from app.trips import drop, riders_of, tell
+from app.trips import drop
 from app.models import Pickup
 
 class Report(Base):
@@ -98,7 +98,6 @@ def cancel_trip(trip_id: int, admin: User = Depends(admin_user), db=Depends(get_
     trip.status = "cancelled"
     db.add(AuditLog(actor_id=admin.id, action=f"cancel trip {trip_id}"))
     db.commit()
-    tell(db, trip, riders_of(db, trip_id), "Your ride was cancelled by an admin")
     return {"ok": True}
 
 @router.post("/admin/users/{user_id}/block")

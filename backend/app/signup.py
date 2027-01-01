@@ -47,7 +47,7 @@ class Otp(Base):
     sends: Mapped[int] = mapped_column(default=1)
 
 
-Base.metadata.create_all(engine, tables=[Profile.__table__, Otp.__table__, College.__table__])
+Base.metadata.create_all(engine)
 router = APIRouter(prefix="/auth/signup")
 
 
@@ -62,7 +62,7 @@ class Finish(Start):
     name: str = Field(min_length=2, max_length=60)
     year: int = Field(ge=1, le=5)
     section: str = Field(min_length=1, max_length=10)
-    roll_no: str = Field(min_length=5, max_length=30)
+    roll_no: str = Field(min_length=2, max_length=30)
     password: str = Field(min_length=8, max_length=72)
     consent: bool
 

@@ -104,3 +104,10 @@ ids=[a["id"] for a in c.get("/admin/admins",headers=A).json()]
 assert c.post(f"/admin/admins/{ids[1]}/deactivate",headers=A).status_code==200
 assert c.post(f"/admin/admins/{ids[0]}/deactivate",headers=A).status_code==400  # last admin
 print("ACCOUNT, ADMIN AND FARE TESTS PASSED")
+
+d={"origin":"Gate","destination":"Airport","departs_at":(datetime.now(timezone.utc)+timedelta(hours=70)).isoformat(),"seats":3,"fare":900}
+assert c.post("/trips",headers=H[2],json={**d,"driver_name":"Ravi"}).status_code==400
+i=c.post("/trips",headers=H[2],json={**d,"driver_name":"Ravi","driver_phone":"90000 00000"}).json()["id"]
+assert get(i,2)["driver"]["phone"]=="90000 00000" and get(i,0)["driver"] is None
+assert c.post(f"/trips/{i}/join",headers=H[0]).status_code==200 and get(i,0)["driver"]["name"]=="Ravi"
+print("DRIVER TESTS PASSED")

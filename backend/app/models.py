@@ -65,3 +65,9 @@ class TripExtra(Base):
     mode: Mapped[str]
     per_person: Mapped[int]
     min_people: Mapped[int]
+
+class TripDriver(Base):
+    __tablename__ = "trip_drivers"
+    trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id"), primary_key=True)
+    name: Mapped[str]
+    phone: Mapped[str]

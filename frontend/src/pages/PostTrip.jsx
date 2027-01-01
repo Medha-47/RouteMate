@@ -14,16 +14,20 @@ export default function PostTrip({ token }) {
   const [price, setPrice] = useState("");
   const [min, setMin] = useState(2);
   const [note, setNote] = useState("");
+  const [driver, setDriver] = useState("");
+  const [phone, setPhone] = useState("");
   const [from, setFrom] = useState(null);
   const [to, setTo] = useState(null);
 
   async function post(e) {
     e.preventDefault();
     if (!from || !to) return setNote("Use Find and pick both places");
+    if (!driver.trim() !== !phone.trim()) return setNote("Enter both the driver's name and number, or leave both empty");
     setNote("");
     const { date, time, women } = Object.fromEntries(new FormData(e.target));
     const result = await send("/trips", "Trip posted", {
       origin, destination, seats, women_only: !!women, fare: Number(fare), mode, per_person: mode === "fixed" ? Number(price) : 0, min_people: Number(min),
+      driver_name: driver.trim(), driver_phone: phone.trim(),
       vehicle: vehicle === "Other" ? other : vehicle, departs_at: new Date(`${date}T${time}`).toISOString(),
     });
     if (!result) return;
@@ -61,6 +65,11 @@ export default function PostTrip({ token }) {
             <option value="Car">🚗 Car</option><option value="Auto">🛺 Auto</option><option value="Bus">🚌 Bus</option><option value="Other">🏍️ Other</option>
           </select></label>
         {vehicle === "Other" && <input className={field} aria-label="Vehicle type" placeholder="Enter your vehicle type" minLength="2" maxLength="40" value={other} onChange={(e) => setOther(e.target.value)} required />}
+        <div className="grid grid-cols-2 gap-gutter-md">
+          <label className="text-label-md">Driver name (optional)<input className={field} maxLength="60" value={driver} onChange={(e) => setDriver(e.target.value)} /></label>
+          <label className="text-label-md">Driver number<input type="tel" className={field} pattern="\+?[0-9 ]{10,15}" title="10 to 15 digits" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+        </div>
+        <p className="text-label-md">Only riders who join this ride can see these. Ask the driver before adding them.</p>
         <fieldset className="text-label-md flex flex-col gap-gutter-xs"><legend>How do you want to split the fare?</legend>
           {[["equal", "Split total fare equally"], ["fixed", "Set a fixed price per person"]].map(([key, text]) => (
             <label key={key} className="flex items-center gap-gutter-sm"><input type="radio" checked={mode === key} onChange={() => setMode(key)} />{text}</label>

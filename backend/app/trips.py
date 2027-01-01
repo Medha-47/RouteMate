@@ -5,10 +5,9 @@ from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import func, select
 from app.auth import current_user
 from app.db import engine, get_db
-from app.models import Booking, Confirmation, Pickup, Trip, User, Gender, WomenOnly, TripExtra
+from app.models import Booking, Confirmation, Pickup, Trip, User, Gender, WomenOnly, TripExtra, TripDriver
 from typing import Literal
 from app.signup import Profile, COLLEGE_DOMAIN
-from app import notify
 
 router = APIRouter(prefix="/trips")
 Confirmation.__table__.create(engine, checkfirst=True)
@@ -16,6 +15,7 @@ Gender.__table__.create(engine, checkfirst=True)
 WomenOnly.__table__.create(engine, checkfirst=True)
 
 TripExtra.__table__.create(engine, checkfirst=True)
+TripDriver.__table__.create(engine, checkfirst=True)
 
 def share_of(db, trip, riders):
     extra = db.get(TripExtra, trip.id)
@@ -44,15 +44,6 @@ def confirm(db, booking):
     if not db.get(Confirmation, booking.id):
         db.add(Confirmation(booking_id=booking.id))
 
-def riders_of(db, trip_id):
-    return db.scalars(select(User.email).join(Booking, Booking.user_id == User.id).where(
-        Booking.trip_id == trip_id, Booking.status == "joined")).all()
-
-def tell(db, trip, emails, what):
-    share = share_of(db, trip, count_riders(db, trip.id))
-    notify.send(emails, f"Route Mate: {what}",
-        f"{what}\n{trip.origin} to {trip.destination}\nFare now: Rs {share} per person.")
-
 def drop(db, trip, booking):
     booking.status = "cancelled"
     row = db.get(Confirmation, booking.id)
@@ -68,8 +59,6 @@ def drop(db, trip, booking):
         trip.status = "cancelled"
     elif trip.owner_id == booking.user_id:
         trip.owner_id = remaining.user_id
-    left = db.get(User, booking.user_id).email
-    tell(db, trip, [*riders_of(db, trip.id), left], "A seat was cancelled or released")
 
 def release_unconfirmed(db):
     now = datetime.now(timezone.utc)
@@ -95,12 +84,17 @@ class NewTrip(BaseModel):
     mode: Literal["equal", "fixed"] = "equal"
     per_person: int = Field(default=0, ge=0, le=20000)
     min_people: int = Field(default=2, ge=2, le=6)
+    driver_name: str = Field(default="", max_length=60)
+    driver_phone: str = Field(default="", pattern=r"^(\+?[0-9 ]{10,15})?$")
 
 @router.post("", status_code=201)
 def post_trip(body: NewTrip, user: User = Depends(current_user), db=Depends(get_db)):
     need_gender(db, user)
     if body.mode == "fixed" and not body.per_person:
         raise HTTPException(400, "Enter the price per person")
+    driver, phone = body.driver_name.strip(), body.driver_phone.strip()
+    if bool(driver) != bool(phone):
+        raise HTTPException(400, "Enter both the driver's name and number, or leave both empty")
     now = datetime.now(timezone.utc)
     if body.departs_at <= now:
         raise HTTPException(400, "Departure must be in the future")
@@ -108,10 +102,12 @@ def post_trip(body: NewTrip, user: User = Depends(current_user), db=Depends(get_
         Trip.owner_id == user.id, Trip.status == "open", Trip.departs_at > now))
     if active >= 5:
         raise HTTPException(429, "You already have 5 upcoming trips")
-    trip = Trip(owner_id=user.id, **body.model_dump(exclude={"women_only"} | {"vehicle", "mode", "per_person", "min_people"}))
+    trip = Trip(owner_id=user.id, **body.model_dump(exclude={"women_only"} | {"vehicle", "mode", "per_person", "min_people", "driver_name", "driver_phone"}))
     db.add(trip)
     db.flush()
     db.add(TripExtra(trip_id=trip.id, **body.model_dump(include={"vehicle", "mode", "per_person", "min_people"})))
+    if driver:
+        db.add(TripDriver(trip_id=trip.id, name=driver, phone=phone))
     if body.women_only:
         if not is_female(db, user.id):
             raise HTTPException(403, "Female-only rides need a female host. Set your gender on Find Rides.")
@@ -142,7 +138,9 @@ def list_trips(user: User = Depends(current_user), db=Depends(get_db)):
         mine = find_booking(db, t.id, user.id)
         joined = bool(mine and mine.status == "joined")
         confirmed = joined and db.get(Confirmation, mine.id) is not None
+        row = db.get(TripDriver, t.id) if joined else None  # riders on this trip only
         result.append({
+            "driver": {"name": row.name, "phone": row.phone} if row else None,
             "confirmed": confirmed,
             "women_only": women_only,
             "female": genders.count("female"), "male": genders.count("male"),
@@ -217,7 +215,6 @@ def join_trip(trip_id: int, user: User = Depends(current_user), db=Depends(get_d
     if trip.departs_at <= datetime.now(timezone.utc) + CONFIRM_FROM:
         confirm(db, booking)
     db.commit()
-    tell(db, trip, riders_of(db, trip_id), "A rider joined your ride")
     return {"ok": True}
 
 @router.post("/{trip_id}/cancel")
@@ -240,7 +237,6 @@ def confirm_seat(trip_id: int, user: User = Depends(current_user), db=Depends(ge
         raise HTTPException(400, "Confirmation opens 24 hours before departure")
     confirm(db, booking)
     db.commit()
-    tell(db, trip, [user.email], "Your seat is confirmed")
     return {"ok": True}
 
 @router.get("/gender")
