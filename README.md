@@ -91,6 +91,17 @@ They cover login, the last-seat clash, duplicate booking, confirmation release, 
 | Aleti Manvika | Testing |
 | Margani Ritesh | Documentation |
 
+## Tools and services used
+| Tool | Used for |
+|---|---|
+| [Google Stitch](https://stitch.withgoogle.com) | Screen designs |
+| [GitHub](https://github.com) | Source code and team collaboration |
+| [Vercel](https://vercel.com) | Frontend hosting |
+| [Render](https://render.com) | Backend hosting |
+| [Neon](https://neon.com) | PostgreSQL database |
+| [Brevo](https://www.brevo.com) | Sending sign-up codes by email |
+| [Google Fonts](https://fonts.google.com) | Fonts and icons |
+
 ## AI tool disclosure
 | Tool | Used for |
 |---|---|
