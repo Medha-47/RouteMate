@@ -33,7 +33,7 @@ export default function Signup({ onBack }) {
     e?.preventDefault();
     if (await call("start", { email })) {
       setSent(true);
-      setMessage("Code sent. Check your college inbox and Junk folder.");
+      setMessage("Code sent. Check your inbox and Junk folder.");
     }
   }
 
@@ -54,7 +54,7 @@ export default function Signup({ onBack }) {
       <h1 className="font-headline text-headline-lg">Create account</h1>
       {!sent ? (
         <form onSubmit={sendCode} className="flex flex-col gap-gutter-md">
-          <input type="email" aria-label="College email" placeholder="College email" className={field}
+          <input type="email" aria-label="Email" placeholder="College or Gmail address" className={field}
             value={email} onChange={(e) => setEmail(e.target.value)} required />
           <button className={button} disabled={busy}>Send code</button>
         </form>

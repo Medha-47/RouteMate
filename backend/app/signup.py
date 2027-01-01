@@ -19,7 +19,9 @@ from app.auth import SECRET, make_token
 from app.db import Base, engine, get_db
 from app.models import User
 
-DOMAIN = os.getenv("ALLOWED_EMAIL_DOMAIN", "av.students.amrita.edu")
+COLLEGE_DOMAIN = "av.students.amrita.edu"
+# comma-separated list, for example: av.students.amrita.edu,gmail.com
+DOMAINS = [d.strip().lower() for d in os.getenv("ALLOWED_EMAIL_DOMAIN", COLLEGE_DOMAIN).split(",") if d.strip()]
 
 
 class Profile(Base):
@@ -61,8 +63,8 @@ class Finish(Start):
 def college_email(email):
     email = email.strip().lower()
     local, _, domain = email.partition("@")
-    if not local or domain != DOMAIN:
-        raise HTTPException(400, f"Use your @{DOMAIN} email")
+    if not local or domain not in DOMAINS:
+        raise HTTPException(400, "Use an email ending in " + " or ".join(f"@{d}" for d in DOMAINS))
     return email
 
 

@@ -7,7 +7,7 @@ from app.auth import current_user
 from app.db import engine, get_db
 from app.models import Booking, Confirmation, Pickup, Trip, User, Gender, WomenOnly, TripExtra
 from typing import Literal
-from app.signup import Profile
+from app.signup import Profile, COLLEGE_DOMAIN
 from app import notify
 
 router = APIRouter(prefix="/trips")
@@ -147,7 +147,8 @@ def list_trips(user: User = Depends(current_user), db=Depends(get_db)):
             "women_only": women_only,
             "female": genders.count("female"), "male": genders.count("male"),
             "host": next((r.name for r in riders if r.id == t.owner_id), ""),
-            "verified": db.get(Profile, t.owner_id) is not None,
+            "verified": db.get(Profile, t.owner_id) is not None
+                and db.get(User, t.owner_id).email.endswith("@" + COLLEGE_DOMAIN),
             "needs_confirm": joined and not confirmed and t.departs_at <= now + CONFIRM_FROM,
             "id": t.id, "origin": t.origin, "destination": t.destination,
             "departs_at": t.departs_at, "seats_left": t.seats - len(riders),

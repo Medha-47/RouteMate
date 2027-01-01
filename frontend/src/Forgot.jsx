@@ -28,7 +28,7 @@ export default function Forgot({ onBack }) {
       <button type="button" onClick={onBack} className="self-start underline text-label-md">Back to sign in</button>
       <h1 className="font-headline text-headline-lg">Reset password</h1>
       <form onSubmit={submit} className="flex flex-col gap-gutter-md">
-        <input type="email" placeholder="College email" aria-label="College email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input type="email" placeholder="Your account email" aria-label="Email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} required />
         {sent && (
           <>
             <input name="code" maxLength="6" inputMode="numeric" placeholder="6-digit code" aria-label="Code" className={field} required />

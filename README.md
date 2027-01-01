@@ -14,7 +14,7 @@ Students arrange off-campus rides through scattered WhatsApp posts. Matches get 
 ### Why Route Mate over WhatsApp
 - **Route-order matching:** finds rides passing within 2 km of both your places, instead of scrolling through chat history.
 - **Automatic fares:** recalculated as riders join or leave.
-- **Accountability:** college email sign-up, confirmation deadlines, reports and admin moderation.
+- **Accountability:** email-verified sign-up, confirmation deadlines, reports and admin moderation.
 - **Works with partial adoption:** share a ride link in an existing WhatsApp group; classmates sign up and join from it.
 
 ### Notifications and users who don't respond
@@ -26,7 +26,7 @@ Sign up or sign in → Search or post a ride → Join → Confirm → Cancel if 
 ## Features for students
 
 ### Account and sign-in
-- Sign-up with a 6-digit code sent to an `@av.students.amrita.edu` email.
+- Sign-up with a 6-digit code sent to an `@av.students.amrita.edu` or `@gmail.com` email.
 - Registration asks for name, year, section, roll number, gender (required) and password.
 - Sign in with student ID or college email, show or hide password, and Remember me.
 - Forgot password using an email code.
@@ -160,6 +160,7 @@ student1@demo.test, student2@demo.test and admin@demo.test. All demo data is mad
 | admin@demo.test | Medha@123 |
 
 ## Limitations
+- Sign-up accepts college and Gmail addresses, so not every user is a verified student. Only college-email hosts show Campus Verified.
 - Intended for licensed cabs, not private cars for hire.
 - The email code proves inbox access only. Name, roll number and gender are self-declared.
 - Female-only rides are therefore not verified.

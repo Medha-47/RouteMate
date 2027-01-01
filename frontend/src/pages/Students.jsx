@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { field, secondary } from "../ui.jsx";
 
-const college = (email) => (email.endsWith("amrita.edu") ? "Amrita" : "Demo");
+const college = (email) => (email.endsWith("amrita.edu") ? "Amrita" : email.endsWith(".test") ? "Demo" : "Other");
 
 export default function Students({ list, act }) {
   const [q, setQ] = useState("");
