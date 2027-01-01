@@ -79,9 +79,16 @@ export default function App() {
   return (
     <>
       <main className="w-full max-w-md mx-auto p-page-margin pb-32 flex flex-col gap-gutter-lg">
-        <div className="flex justify-between text-label-sm">
+        <div className="flex justify-between items-center text-label-sm">
           <span>Signed in as {user.name}</span>
-          <button onClick={logout} className="underline">Sign out</button>
+          <div className="flex items-center gap-gutter-md">
+            {admin && (
+              <button onClick={() => go("admin")} className="min-h-[40px] px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">
+                Admin
+              </button>
+            )}
+            <button onClick={logout} className="underline">Sign out</button>
+          </div>
         </div>
         {content}
       </main>
