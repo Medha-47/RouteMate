@@ -14,11 +14,16 @@ const field =
 
 export default function Login({ onSubmit, message }) {
   const [signup, setSignup] = useState(false);
+  const [admin, setAdmin] = useState(false);
   if (signup) return <Signup onBack={() => setSignup(false)} />;
 
   return (
     <main className="login min-h-screen w-full max-w-md mx-auto px-page-margin pt-gutter-xl pb-gutter-lg flex flex-col justify-between gap-gutter-xl">
       <header className="flex flex-col gap-gutter-lg pt-gutter-md">
+        <button type="button" onClick={() => setAdmin(!admin)}
+          className="self-end min-h-[40px] px-gutter-md rounded border border-light-primary text-light-primary bg-white text-label-md">
+          {admin ? "Student sign in" : "Admin"}
+        </button>
         <div className="flex items-center gap-gutter-sm">
           <div className="w-11 h-11 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
             <Icon name="local_taxi" className="text-[24px]" />
@@ -49,11 +54,12 @@ export default function Login({ onSubmit, message }) {
         </div>
       </header>
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-gutter-md">
-        <input name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="username" className={field} required />
+      <form key={admin ? "admin" : "student"} onSubmit={onSubmit} className="flex flex-col gap-gutter-md">
+        {admin && <h2 className="font-headline text-headline-md">Admin sign in</h2>}
+        <input name="email" type="email" defaultValue={admin ? "admin@demo.test" : ""} placeholder="Email" aria-label="Email" autoComplete="username" className={field} required />
         <input name="password" type="password" placeholder="Password" aria-label="Password" autoComplete="current-password" className={field} required />
         <button className="w-full min-h-[56px] rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">
-          Sign in
+          {admin ? "Sign in as admin" : "Sign in"}
         </button>
         <button type="button" onClick={() => setSignup(true)} className="underline text-label-md">
           New student? Create an account
