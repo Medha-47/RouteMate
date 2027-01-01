@@ -84,8 +84,8 @@ class NewTrip(BaseModel):
     mode: Literal["equal", "fixed"] = "equal"
     per_person: int = Field(default=0, ge=0, le=20000)
     min_people: int = Field(default=2, ge=2, le=6)
-    driver_name: str = Field(default="", max_length=60)
-    driver_phone: str = Field(default="", pattern=r"^(\+?[0-9 ]{10,15})?$")
+    driver_name: str = Field(min_length=2, max_length=60)
+    driver_phone: str = Field(pattern=r"^\+?[0-9 ]{10,15}$")
 
 @router.post("", status_code=201)
 def post_trip(body: NewTrip, user: User = Depends(current_user), db=Depends(get_db)):
@@ -93,8 +93,8 @@ def post_trip(body: NewTrip, user: User = Depends(current_user), db=Depends(get_
     if body.mode == "fixed" and not body.per_person:
         raise HTTPException(400, "Enter the price per person")
     driver, phone = body.driver_name.strip(), body.driver_phone.strip()
-    if bool(driver) != bool(phone):
-        raise HTTPException(400, "Enter both the driver's name and number, or leave both empty")
+    if len(driver) < 2 or len(phone.replace(" ", "")) < 10:
+        raise HTTPException(400, "Enter the driver's name and number")
     now = datetime.now(timezone.utc)
     if body.departs_at <= now:
         raise HTTPException(400, "Departure must be in the future")
@@ -106,8 +106,7 @@ def post_trip(body: NewTrip, user: User = Depends(current_user), db=Depends(get_
     db.add(trip)
     db.flush()
     db.add(TripExtra(trip_id=trip.id, **body.model_dump(include={"vehicle", "mode", "per_person", "min_people"})))
-    if driver:
-        db.add(TripDriver(trip_id=trip.id, name=driver, phone=phone))
+    db.add(TripDriver(trip_id=trip.id, name=driver, phone=phone))
     if body.women_only:
         if not is_female(db, user.id):
             raise HTTPException(403, "Female-only rides need a female host. Set your gender on Find Rides.")

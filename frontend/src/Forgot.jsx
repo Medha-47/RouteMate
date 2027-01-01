@@ -1,3 +1,4 @@
+import PasswordInput from "./PasswordInput.jsx";
 import { useState } from "react";
 
 const field = "w-full min-h-[48px] rounded border-light-outline-variant bg-white";
@@ -32,7 +33,7 @@ export default function Forgot({ onBack }) {
         {sent && (
           <>
             <input name="code" maxLength="6" inputMode="numeric" placeholder="6-digit code" aria-label="Code" className={field} required />
-            <input name="password" type="password" minLength="8" placeholder="New password (8+ characters)" aria-label="New password" className={field} required />
+            <PasswordInput name="password" minLength="8" placeholder="New password (8+ characters)" aria-label="New password" className={field} required />
           </>
         )}
         <button className={button}>{sent ? "Change password" : "Send code"}</button>

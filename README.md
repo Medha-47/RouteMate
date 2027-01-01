@@ -30,7 +30,7 @@ Sign up or sign in → Search or post a ride → Join → Confirm → Cancel if 
 - Registration asks for name, college, year, section, roll number, gender (required) and password.
 - Sign in with student ID or college email, show or hide password, and Remember me.
 - Forgot password using an email code.
-- Hosts can add a driver name and number, visible only to riders who joined that ride.
+- Hosts must add a driver name and number, visible only to riders who joined that ride.
 - Sign out with a confirmation popup.
 
 ### Finding a ride

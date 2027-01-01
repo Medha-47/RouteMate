@@ -32,7 +32,7 @@ with Session() as db:
 c=TestClient(app)
 H=[{"Authorization":"Bearer "+c.post("/auth/login",json={"email":f"s{i}@d.test","password":"p"}).json()["token"]} for i in range(1,5)]
 def post(hours,seats=3):
-    return c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Airport","departs_at":(datetime.now(timezone.utc)+timedelta(hours=hours)).isoformat(),"seats":seats,"fare":900}).json()["id"]
+    return c.post("/trips",headers=H[0],json={"driver_name":"Ravi","driver_phone":"9000000000","origin":"Gate","destination":"Airport","departs_at":(datetime.now(timezone.utc)+timedelta(hours=hours)).isoformat(),"seats":seats,"fare":900}).json()["id"]
 def get(i,u): return next(t for t in c.get("/trips",headers=H[u]).json() if t["id"]==i)
 a=post(48); assert c.post(f"/trips/{a}/join",headers=H[1]).status_code==200
 assert c.post(f"/trips/{a}/confirm",headers=H[1]).status_code==400
@@ -48,7 +48,7 @@ b=post(48,2)
 with ThreadPoolExecutor(3) as ex: codes=sorted(ex.map(lambda u:c.post(f"/trips/{b}/join",headers=H[u]).status_code,[1,2,3]))
 assert codes==[200,409,409],codes
 assert c.post(f"/trips/{b}/join",headers=H[0]).status_code==409  # duplicate booking
-assert c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Airport","departs_at":"2020-01-01T00:00:00Z","seats":3,"fare":900}).status_code==400  # past date
+assert c.post("/trips",headers=H[0],json={"driver_name":"Ravi","driver_phone":"9000000000","origin":"Gate","destination":"Airport","departs_at":"2020-01-01T00:00:00Z","seats":3,"fare":900}).status_code==400  # past date
 assert c.get("/admin",headers=H[0]).status_code==403  # students cannot use admin
 print("ALL TESTS PASSED")
 mine = c.get("/trips/mine", headers=H[0])
@@ -56,7 +56,7 @@ assert mine.status_code == 200 and any(r["cancelled"] for r in mine.json())  # m
 print("MY RIDES TEST PASSED")
 g=post(48)
 assert c.post("/trips/gender",headers=H[0],json={"gender":"female"}).status_code==200
-w=c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Airport","women_only":True,"departs_at":(datetime.now(timezone.utc)+timedelta(hours=50)).isoformat(),"seats":3,"fare":900}).json()["id"]
+w=c.post("/trips",headers=H[0],json={"driver_name":"Ravi","driver_phone":"9000000000","origin":"Gate","destination":"Airport","women_only":True,"departs_at":(datetime.now(timezone.utc)+timedelta(hours=50)).isoformat(),"seats":3,"fare":900}).json()["id"]
 assert c.post(f"/trips/{w}/join",headers=H[1]).status_code==403
 assert get(g,0)["female"]==1 and all(t["id"]!=w for t in c.get("/trips",headers=H[1]).json())
 print("GENDER TESTS PASSED")
@@ -71,7 +71,7 @@ assert rep["status"]=="Pending" and rep["details"]=="test" and rep["submitted_at
 assert c.post(f"/admin/reports/{rep['id']}/status",headers=H[3],json={"status":"Resolved"}).status_code==200
 assert c.get("/admin",headers=H[3]).json()["reports"][0]["status"]=="Resolved"
 print("REPORT TESTS PASSED")
-fx=c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Town","departs_at":(datetime.now(timezone.utc)+timedelta(hours=60)).isoformat(),"seats":4,"fare":200,"mode":"fixed","per_person":50,"min_people":3}).json()["id"]
+fx=c.post("/trips",headers=H[0],json={"driver_name":"Ravi","driver_phone":"9000000000","origin":"Gate","destination":"Town","departs_at":(datetime.now(timezone.utc)+timedelta(hours=60)).isoformat(),"seats":4,"fare":200,"mode":"fixed","per_person":50,"min_people":3}).json()["id"]
 assert get(fx,0)["share"]==200
 c.post(f"/trips/{fx}/join",headers=H[1]); assert get(fx,0)["share"]==100
 c.post(f"/trips/{fx}/join",headers=H[2]); assert get(fx,0)["share"]==66.67  # at the threshold: split
@@ -106,7 +106,7 @@ assert c.post(f"/admin/admins/{ids[0]}/deactivate",headers=A).status_code==400  
 print("ACCOUNT, ADMIN AND FARE TESTS PASSED")
 
 d={"origin":"Gate","destination":"Airport","departs_at":(datetime.now(timezone.utc)+timedelta(hours=70)).isoformat(),"seats":3,"fare":900}
-assert c.post("/trips",headers=H[2],json={**d,"driver_name":"Ravi"}).status_code==400
+assert c.post("/trips",headers=H[2],json={**d,"driver_name":"Ravi"}).status_code==422
 i=c.post("/trips",headers=H[2],json={**d,"driver_name":"Ravi","driver_phone":"90000 00000"}).json()["id"]
 assert get(i,2)["driver"]["phone"]=="90000 00000" and get(i,0)["driver"] is None
 assert c.post(f"/trips/{i}/join",headers=H[0]).status_code==200 and get(i,0)["driver"]["name"]=="Ravi"

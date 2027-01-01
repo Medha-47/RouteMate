@@ -1,3 +1,4 @@
+import PasswordInput from "./PasswordInput.jsx";
 import { useState } from "react";
 
 const API = import.meta.env.VITE_API_URL;
@@ -76,8 +77,8 @@ export default function Signup({ onBack }) {
           <input name="college" placeholder="College name" aria-label="College name" minLength="2" maxLength="100" className={field} required />
           <input name="section" maxLength="10" placeholder="Section" aria-label="Section" className={field} required />
           <input name="roll_no" minLength="2" maxLength="30" placeholder="Roll number" aria-label="Roll number" className={field} required />
-          <input name="password" type="password" minLength="8" autoComplete="new-password" placeholder="Password (8+ characters)" aria-label="Password" className={field} required />
-          <input name="confirm" type="password" autoComplete="new-password" placeholder="Confirm password" aria-label="Confirm password" className={field} required />
+          <PasswordInput name="password" minLength="8" autoComplete="new-password" placeholder="Password (8+ characters)" aria-label="Password" className={field} required />
+          <PasswordInput name="confirm" autoComplete="new-password" placeholder="Confirm password" aria-label="Confirm password" className={field} required />
           <label className="flex gap-gutter-sm text-body-md">
             <input name="consent" type="checkbox" required />
             I agree to Route Mate storing these details. My name is shown to other riders.

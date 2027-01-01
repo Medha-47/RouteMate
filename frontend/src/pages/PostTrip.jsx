@@ -22,7 +22,7 @@ export default function PostTrip({ token }) {
   async function post(e) {
     e.preventDefault();
     if (!from || !to) return setNote("Use Find and pick both places");
-    if (!driver.trim() !== !phone.trim()) return setNote("Enter both the driver's name and number, or leave both empty");
+    if (driver.trim().length < 2 || phone.replace(/ /g, "").length < 10) return setNote("Enter the driver's name and number");
     setNote("");
     const { date, time, women } = Object.fromEntries(new FormData(e.target));
     const result = await send("/trips", "Trip posted", {
@@ -66,8 +66,8 @@ export default function PostTrip({ token }) {
           </select></label>
         {vehicle === "Other" && <input className={field} aria-label="Vehicle type" placeholder="Enter your vehicle type" minLength="2" maxLength="40" value={other} onChange={(e) => setOther(e.target.value)} required />}
         <div className="grid grid-cols-2 gap-gutter-md">
-          <label className="text-label-md">Driver name (optional)<input className={field} maxLength="60" value={driver} onChange={(e) => setDriver(e.target.value)} /></label>
-          <label className="text-label-md">Driver number<input type="tel" className={field} pattern="\+?[0-9 ]{10,15}" title="10 to 15 digits" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+          <label className="text-label-md">Driver name<input className={field} minLength="2" maxLength="60" required value={driver} onChange={(e) => setDriver(e.target.value)} /></label>
+          <label className="text-label-md">Driver number<input type="tel" className={field} pattern="\+?[0-9 ]{10,15}" title="10 to 15 digits" required value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
         </div>
         <p className="text-label-md">Only riders who join this ride can see these. Ask the driver before adding them.</p>
         <fieldset className="text-label-md flex flex-col gap-gutter-xs"><legend>How do you want to split the fare?</legend>

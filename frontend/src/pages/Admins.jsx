@@ -1,3 +1,4 @@
+import PasswordInput from "../PasswordInput.jsx";
 import { useState } from "react";
 import { Status, card, field, primary, secondary, useApi } from "../ui.jsx";
 
@@ -20,8 +21,8 @@ export default function Admins({ token }) {
         <form onSubmit={create} className={card}>
           <input name="name" className={field} placeholder="Full name" aria-label="Full name" minLength="2" required />
           <input name="email" type="email" className={field} placeholder="Email ID" aria-label="Email ID" required />
-          <input name="password" type="password" className={field} placeholder="Password (8+ characters)" aria-label="Password" minLength="8" autoComplete="new-password" required />
-          <input name="confirm" type="password" className={field} placeholder="Confirm password" aria-label="Confirm password" autoComplete="new-password" required />
+          <PasswordInput name="password" className={field} placeholder="Password (8+ characters)" aria-label="Password" minLength="8" autoComplete="new-password" required />
+          <PasswordInput name="confirm" className={field} placeholder="Confirm password" aria-label="Confirm password" autoComplete="new-password" required />
           <div className="grid grid-cols-2 gap-gutter-sm">
             <button type="button" className={secondary} onClick={() => setOpen(false)}>Cancel</button>
             <button className={primary}>Create Admin</button>
