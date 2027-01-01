@@ -8,10 +8,9 @@ const field =
 export default function Login({ onSubmit, message }) {
   const [signup, setSignup] = useState(false);
   const [admin, setAdmin] = useState(false);
-  if (signup) return <Signup onBack={() => setSignup(false)} />;
-
   const [show, setShow] = useState(false);
   const [forgot, setForgot] = useState(false);
+  if (signup) return <Signup onBack={() => setSignup(false)} />;
   if (forgot) return <Forgot onBack={() => setForgot(false)} />;
 
   function submit(e) {
