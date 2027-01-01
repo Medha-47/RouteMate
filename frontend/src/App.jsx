@@ -1,3 +1,4 @@
+import Admin from "./Admin.jsx";
 import Login from "./Login.jsx";
 import { useEffect, useState } from "react";
 import Trips from "./Trips.jsx";
@@ -49,10 +50,17 @@ export default function App() {
 
   if (user)
     return (
-      <main>
-        <h1>Route Mate</h1>
-        <p>Welcome, {user.name}</p>
-        <button onClick={logout}>Sign out</button>
+      <main className="w-full max-w-md mx-auto p-page-margin flex flex-col gap-gutter-lg">
+        <header className="flex items-center justify-between gap-gutter-md">
+          <div>
+            <h1 className="font-headline text-headline-md">Route Mate</h1>
+            <p className="text-label-sm text-light-on-surface-variant">Signed in as {user.name}</p>
+          </div>
+          <button onClick={logout} className="min-h-[44px] px-gutter-md rounded border border-light-outline-variant bg-white text-label-md">
+            Sign out
+          </button>
+        </header>
+        {user.role === "admin" && <div className="legacy"><Admin token={token} /></div>}
         <Trips token={token} />
       </main>
     );
