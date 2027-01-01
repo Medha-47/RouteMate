@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.auth import current_user
 from app.db import Base, engine, get_db
 from app.models import AuditLog, Booking, Trip, User, Gender
-from app.signup import Profile, Otp
+from app.signup import Profile, Otp, College
 from app.trips import drop, riders_of, tell
 from app.models import Pickup
 
@@ -144,7 +144,8 @@ def dashboard(admin: User = Depends(admin_user), db=Depends(get_db)):
         mine = {b.trip_id for b in bookings if b.user_id == u.id}
         students.append({"id": u.id, "name": u.name, "email": u.email, "blocked": u.is_blocked,
             "roll": p.roll_no if p else "", "year": p.year if p else "", "section": p.section if p else "",
-            "gender": g.gender if g else "not set", "reports": sum(r.trip_id in hosted for r in reports),
+            "gender": g.gender if g else "not set",
+            "college": getattr(db.get(College, u.id), "name", ""), "reports": sum(r.trip_id in hosted for r in reports),
             "history": [f"{r['route']} ({r['state']})" for r in rides if r["id"] in mine]})
     resolved = db.scalars(select(ReportDetail.report_id).where(ReportDetail.status == "Resolved")).all()
     logs = db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(50)).all()
@@ -172,7 +173,7 @@ def delete_student(user_id: int, admin: User = Depends(admin_user), db=Depends(g
         pickup = db.get(Pickup, booking_id)
         if pickup:
             db.delete(pickup)
-    for row in (db.get(Profile, user_id), db.get(Gender, user_id), db.get(Otp, user.email)):
+    for row in (db.get(Profile, user_id), db.get(College, user_id), db.get(Gender, user_id), db.get(Otp, user.email)):
         if row:
             db.delete(row)
     # keep the row for ride and report history, without personal details

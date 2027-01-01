@@ -32,6 +32,12 @@ class Profile(Base):
     roll_no: Mapped[str] = mapped_column(unique=True)
 
 
+class College(Base):
+    __tablename__ = "colleges"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    name: Mapped[str]
+
+
 class Otp(Base):
     __tablename__ = "otps"
     email: Mapped[str] = mapped_column(primary_key=True)
@@ -41,7 +47,7 @@ class Otp(Base):
     sends: Mapped[int] = mapped_column(default=1)
 
 
-Base.metadata.create_all(engine, tables=[Profile.__table__, Otp.__table__])
+Base.metadata.create_all(engine, tables=[Profile.__table__, Otp.__table__, College.__table__])
 router = APIRouter(prefix="/auth/signup")
 
 
@@ -51,6 +57,7 @@ class Start(BaseModel):
 
 class Finish(Start):
     gender: str = ""
+    college: str = Field(min_length=2, max_length=100)
     code: str = Field(pattern=r"^\d{6}$")
     name: str = Field(min_length=2, max_length=60)
     year: int = Field(ge=1, le=5)
@@ -126,6 +133,8 @@ def finish(body: Finish, db=Depends(get_db)):
         raise HTTPException(400, "Password is too long")
     if body.gender not in ("female", "male", "other"):
         raise HTTPException(400, "Select your gender")
+    if len(body.college.strip()) < 2:
+        raise HTTPException(400, "Enter your college name")
     otp = db.get(Otp, email, with_for_update=True)
     expired = not otp or datetime.now(timezone.utc) - otp.sent_at > timedelta(minutes=10)
     if expired or otp.attempts >= 5:
@@ -140,6 +149,7 @@ def finish(body: Finish, db=Depends(get_db)):
         db.add(user)
         db.flush()
         db.add(Gender(user_id=user.id, gender=body.gender))
+        db.add(College(user_id=user.id, name=body.college.strip()))
         db.add(Profile(user_id=user.id, year=body.year, section=body.section.strip().upper(),
                        roll_no=body.roll_no.strip().upper()))
         otp.code_hash = ""

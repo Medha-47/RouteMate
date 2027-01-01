@@ -27,7 +27,7 @@ Sign up or sign in → Search or post a ride → Join → Confirm → Cancel if 
 
 ### Account and sign-in
 - Sign-up with a 6-digit code sent to an email on an allowed domain (`ALLOWED_EMAIL_DOMAIN`, comma-separated). Built for `@av.students.amrita.edu`, and other college domains can be added in that setting. `@gmail.com` is temporarily enabled so judges can test registration; remove it in production to limit spam accounts.
-- Registration asks for name, year, section, roll number, gender (required) and password.
+- Registration asks for name, college, year, section, roll number, gender (required) and password.
 - Sign in with student ID or college email, show or hide password, and Remember me.
 - Forgot password using an email code.
 - Sign out with a confirmation popup.
@@ -113,7 +113,7 @@ Browser -> React app (Vercel) -> FastAPI (Render) -> PostgreSQL (Neon)
                                      |-> Brevo, Nominatim, OSRM
 Browser -> OpenStreetMap map tiles
 ```
-Database tables: users, profiles, genders, otps, trips, trip_extras, women_only, routes, bookings, confirmations, pickups, reports, report_details, audit_log.
+Database tables: users, profiles, colleges, genders, otps, trips, trip_extras, women_only, routes, bookings, confirmations, pickups, reports, report_details, audit_log.
 
 | API group | Purpose |
 |---|---|
@@ -164,7 +164,7 @@ student1@demo.test, student2@demo.test and admin@demo.test. All demo data is mad
 ## Limitations
 - Sign-up accepts college and Gmail addresses, so not every user is a verified student. Only college-email hosts show Campus Verified.
 - Intended for licensed cabs, not private cars for hire.
-- The email code proves inbox access only. Name, roll number and gender are self-declared.
+- The email code proves inbox access only. Name, college, roll number and gender are self-declared.
 - Female-only rides are therefore not verified.
 - No payments, push notifications or announcements.
 - Estimated pickup times ignore traffic.

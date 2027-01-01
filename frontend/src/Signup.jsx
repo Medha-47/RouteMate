@@ -70,6 +70,7 @@ export default function Signup({ onBack }) {
           <select name="gender" aria-label="Gender" className={field} defaultValue="" required>
             <option value="" disabled>Gender</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option>
           </select>
+          <input name="college" placeholder="College name" aria-label="College name" minLength="2" maxLength="100" className={field} required />
           <input name="section" placeholder="Section" aria-label="Section" className={field} required />
           <input name="roll_no" placeholder="Roll number" aria-label="Roll number" className={field} required />
           <input name="password" type="password" minLength="8" autoComplete="new-password" placeholder="Password (8+ characters)" aria-label="Password" className={field} required />

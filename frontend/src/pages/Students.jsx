@@ -23,7 +23,7 @@ export default function Students({ list, act }) {
             {found.slice(current * 10, current * 10 + 10).map((s) => (
               <tr key={s.id} className={`border-t border-light-outline-variant ${s.reports > 1 ? "bg-light-error-container" : ""}`}>
                 <td className="p-3">{s.name}{s.blocked && " (suspended)"}<br /><span className="text-label-sm">{s.roll || s.email}</span></td>
-                <td className="p-3">{college(s.email)}</td>
+                <td className="p-3">{s.college || college(s.email)}</td>
                 <td className="p-3 capitalize">{s.gender}</td>
                 <td className="p-3">{s.reports}{s.reports > 1 && " ⚠️"}</td>
                 <td className="p-3">
