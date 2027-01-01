@@ -29,8 +29,8 @@ export default function PostTrip({ token }) {
     <>
       <Header title="Post a Ride" subtitle="Share cab details with students" back="trips" />
       <form onSubmit={post} className="flex flex-col gap-gutter-md">
-        <PlacePicker token={token} label="Pickup point" onPick={(p) => { setFrom(p); setOrigin(p ? p.name.slice(0, 80) : ""); }} />
-        <PlacePicker token={token} label="Destination" onPick={(p) => { setTo(p); setDestination(p ? p.name.slice(0, 80) : ""); }} />
+        <PlacePicker token={token} label="Leaving from" placeholder="Choose pickup location" locate onPick={(p) => { setFrom(p); setOrigin(p ? p.name.slice(0, 80) : ""); }} />
+        <PlacePicker token={token} label="Heading to" placeholder="Where's the plan?" onPick={(p) => { setTo(p); setDestination(p ? p.name.slice(0, 80) : ""); }} />
         <div className="grid grid-cols-2 gap-gutter-md">
           <label className="text-label-md">Date<input name="date" type="date" className={field} required /></label>
           <label className="text-label-md">Time<input name="time" type="time" className={field} required /></label>

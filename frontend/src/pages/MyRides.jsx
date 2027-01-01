@@ -9,7 +9,7 @@ export default function MyRides({ token }) {
 
   return (
     <>
-      <Header title="My Crew / My Rides" subtitle="Your booked and cancelled cabs" right={<Badge>{rides?.filter((r) => !r.cancelled && !r.completed).length ?? 0} upcoming</Badge>} />
+      <Header title="My Rides" subtitle="Your booked and cancelled cabs" right={<Badge>{rides?.filter((r) => !r.cancelled && !r.completed).length ?? 0} upcoming</Badge>} />
       <div className="grid grid-cols-2 gap-gutter-sm">
         <button className={cancelled ? secondary : primary} onClick={() => setCancelled(false)}>Rides ({count(false)})</button>
         <button className={cancelled ? primary : secondary} onClick={() => setCancelled(true)}>Cancelled ({count(true)})</button>

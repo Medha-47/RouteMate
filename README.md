@@ -101,6 +101,12 @@ They cover login, the last-seat clash, duplicate booking, confirmation release, 
 | [Neon](https://neon.com) | PostgreSQL database |
 | [Brevo](https://www.brevo.com) | Sending sign-up codes by email |
 | [Google Fonts](https://fonts.google.com) | Fonts and icons |
+| [Photon](https://photon.komoot.io) | Location suggestions while typing |
+| [Nominatim](https://nominatim.org) | Place names for map pins and current location |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Map data and tiles |
+| [OSRM](https://project-osrm.org) | Road routes for ride matching |
+
+These map services are free shared servers with usage limits and no uptime guarantee. Female-only rides rely on self-declared gender, which is not verified.
 
 ## AI tool disclosure
 | Tool | Used for |
@@ -109,4 +115,4 @@ They cover login, the last-seat clash, duplicate booking, confirmation release, 
 | Google Stitch | Screen designs |
 
 ## Open-source credits
-React, Vite, Tailwind CSS, FastAPI, Pydantic, SQLAlchemy, Psycopg, Uvicorn, PyJWT, bcrypt, python-dotenv, HTTPX. Email codes are sent through the Brevo API.
+React, Vite, Tailwind CSS, FastAPI, Pydantic, SQLAlchemy, Psycopg, Uvicorn, PyJWT, bcrypt, python-dotenv, HTTPX, Leaflet. Email codes are sent through the Brevo API.

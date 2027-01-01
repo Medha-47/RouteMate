@@ -67,7 +67,7 @@ export default function App() {
   const admin = user.role === "admin";
   const [, name, id] = hash.split("/");
   const page = name && name !== "login" ? name : admin ? "admin" : "trips";
-  const links = [["trips", "Find Rides", "local_taxi"], ["post", "Post a Ride", "add_circle"], ["rides", "My Crew / My Rides", "confirmation_number"]];
+  const links = [["trips", "Find Rides", "local_taxi"], ["post", "Post a Ride", "add_circle"], ["rides", "My Rides", "confirmation_number"]];
   if (admin) links.push(["admin", "Admin", "shield"]);
 
   let content;
