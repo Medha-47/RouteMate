@@ -42,3 +42,9 @@ class AuditLog(Base):
 class Confirmation(Base):
     __tablename__ = "confirmations"
     booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id"), primary_key=True)
+
+class Pickup(Base):
+    __tablename__ = "pickups"
+    booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id"), primary_key=True)
+    place: Mapped[str]
+    eta: Mapped[datetime] = mapped_column(DateTime(timezone=True))

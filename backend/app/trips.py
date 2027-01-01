@@ -5,7 +5,7 @@ from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import func, select
 from app.auth import current_user
 from app.db import engine, get_db
-from app.models import Booking, Confirmation, Trip, User
+from app.models import Booking, Confirmation, Pickup, Trip, User
 
 router = APIRouter(prefix="/trips")
 Confirmation.__table__.create(engine, checkfirst=True)
@@ -23,6 +23,9 @@ def drop(db, trip, booking):
     row = db.get(Confirmation, booking.id)
     if row:
         db.delete(row)
+    pickup = db.get(Pickup, booking.id)
+    if pickup:
+        db.delete(pickup)
     db.flush()
     remaining = db.scalar(select(Booking).where(
         Booking.trip_id == trip.id, Booking.status == "joined").order_by(Booking.id))

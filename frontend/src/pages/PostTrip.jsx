@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Header, Icon, Status, field, go, primary, secondary, useApi } from "../ui.jsx";
-
-const PICKUPS = ["Main Gate", "North Hostel", "Engineering Block"];
+import PlacePicker from "../PlacePicker.jsx";
+import { Header, Status, field, go, primary, useApi } from "../ui.jsx";
 
 export default function PostTrip({ token }) {
   const { message, send } = useApi(token, "/trips");
@@ -9,31 +8,29 @@ export default function PostTrip({ token }) {
   const [destination, setDestination] = useState("");
   const [seats, setSeats] = useState(3);
   const [fare, setFare] = useState("");
+  const [note, setNote] = useState("");
+  const [from, setFrom] = useState(null);
+  const [to, setTo] = useState(null);
 
   async function post(e) {
     e.preventDefault();
+    if (!from || !to) return setNote("Use Find and pick both places");
+    setNote("");
     const { date, time } = Object.fromEntries(new FormData(e.target));
     const result = await send("/trips", "Trip posted", {
       origin, destination, seats, fare: Number(fare), departs_at: new Date(`${date}T${time}`).toISOString(),
     });
-    if (result) go(`trip/${result.id}`);
+    if (!result) return;
+    await send(`/maps/route/${result.id}`, "Route saved", { from_lat: from.lat, from_lon: from.lon, to_lat: to.lat, to_lon: to.lon });
+    go(`trip/${result.id}`);
   }
 
   return (
     <>
       <Header title="Post a trip" subtitle="Share cab details with students" back="trips" />
       <form onSubmit={post} className="flex flex-col gap-gutter-md">
-        <label className="text-label-md">Pickup point
-          <input className={field} value={origin} onChange={(e) => setOrigin(e.target.value)} minLength="2" maxLength="80" placeholder="Main Campus Gate" required />
-        </label>
-        <div className="flex flex-wrap gap-gutter-xs">
-          {PICKUPS.map((p) => <button type="button" key={p} className={secondary} onClick={() => setOrigin(p)}>{p}</button>)}
-        </div>
-        <div className="grid grid-cols-2 gap-gutter-sm">
-          <button type="button" className={secondary} onClick={() => setDestination("Airport")}><Icon name="flight_takeoff" />Airport</button>
-          <button type="button" className={secondary} onClick={() => setDestination("Railway Station")}><Icon name="train" />Station</button>
-        </div>
-        <input className={field} aria-label="Destination" value={destination} onChange={(e) => setDestination(e.target.value)} minLength="2" maxLength="80" placeholder="Terminal or station name" required />
+        <PlacePicker token={token} label="Pickup point" onPick={(p) => { setFrom(p); setOrigin(p ? p.name.slice(0, 80) : ""); }} />
+        <PlacePicker token={token} label="Destination" onPick={(p) => { setTo(p); setDestination(p ? p.name.slice(0, 80) : ""); }} />
         <div className="grid grid-cols-2 gap-gutter-md">
           <label className="text-label-md">Date<input name="date" type="date" className={field} required /></label>
           <label className="text-label-md">Time<input name="time" type="time" className={field} required /></label>
@@ -54,7 +51,7 @@ export default function PostTrip({ token }) {
           <span>Share if all seats fill</span>
           <span className="text-light-primary">₹{Math.ceil((Number(fare) || 0) / seats)}</span>
         </p>
-        <Status message={message} />
+        <Status message={note || message} />
         <button className={primary}>Post trip</button>
       </form>
     </>

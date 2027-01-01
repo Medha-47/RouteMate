@@ -31,3 +31,6 @@ app.include_router(trips_router)
 
 from app.signup import router as signup_router
 app.include_router(signup_router)
+
+from app.maps import router as maps_router
+app.include_router(maps_router)

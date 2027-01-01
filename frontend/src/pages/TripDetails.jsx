@@ -3,6 +3,7 @@ import { Badge, Header, Status, TripHead, card, primary, secondary, share, useAp
 export default function TripDetails({ token, id }) {
   const { data: trips, message, setMessage, send } = useApi(token, "/trips");
   const t = trips?.find((x) => x.id === id);
+  const { data: pickups } = useApi(token, `/maps/pickups/${id}`);
 
   return (
     <>
@@ -26,6 +27,9 @@ export default function TripDetails({ token, id }) {
               </div>
             ))}
           </section>
+          {pickups?.map((p, i) => (
+            <p key={i} className={card}>{p.name} boards about {when(p.eta)} at {p.place}</p>
+          ))}
           {t.needs_confirm && <button className={primary} onClick={() => send(`/trips/${t.id}/confirm`, "Seat confirmed")}>Confirm my seat</button>}
           {!t.joined && (
             <button className={primary} disabled={t.seats_left <= 0} onClick={() => send(`/trips/${t.id}/join`, "Seat booked")}>
