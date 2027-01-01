@@ -38,6 +38,10 @@ def login(body: Login, db=Depends(get_db)):
         body.password.encode(), user.password_hash.encode()
     ):
         raise HTTPException(401, "Wrong email or password")
+    if user.is_blocked:
+        raise HTTPException(403, "This admin account is deactivated." if user.role == "admin" else
+            "Account Suspended!\n\nYour RouteMate account has been temporarily suspended due to an "
+            "administrative action. Please contact the administrator for assistance.\n\nContact: medhaganti47@gmail.com")
     return {"token": make_token(user)}
 
 @router.get("/me")

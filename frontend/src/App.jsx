@@ -61,7 +61,7 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!r.ok) return setMessage("Wrong email or password");
+      if (!r.ok) return setMessage(r.status === 403 ? (await r.json()).detail : "Wrong email or password");
       const data = await r.json();
       (form.remember ? localStorage : sessionStorage).setItem("token", data.token);
       setToken(data.token);

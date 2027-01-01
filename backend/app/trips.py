@@ -18,7 +18,7 @@ TripExtra.__table__.create(engine, checkfirst=True)
 
 def share_of(db, trip, riders):
     extra = db.get(TripExtra, trip.id)
-    if extra and extra.mode == "fixed" and riders >= extra.min_people:
+    if extra and extra.mode == "fixed" and riders > extra.min_people:
         return extra.per_person
     return ceil(trip.fare * 100 / max(riders, 1)) / 100
 

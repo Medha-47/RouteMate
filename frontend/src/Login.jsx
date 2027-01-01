@@ -63,7 +63,7 @@ export default function Login({ onSubmit, message }) {
         <button className="min-h-[56px] rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Hop In →</button>
         <p className="text-center text-label-md">🛡️ Campus verified. Student trusted.</p>
         <button type="button" onClick={() => setSignup(true)} className="underline text-label-md">New to RouteMate? Join the crew →</button>
-        <p role="status" className="text-center text-body-md text-light-on-surface-variant">{message}</p>
+        <p role="status" className="whitespace-pre-line text-center text-body-md text-light-on-surface-variant">{message}</p>
         <ul className="lg:hidden text-center text-body-md"><li>💸 Split travel costs</li><li>🤝 Ride with fellow students</li><li>📍 Find rides going your way</li></ul>
       </form>
     </main>

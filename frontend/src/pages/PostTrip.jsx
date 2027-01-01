@@ -52,7 +52,7 @@ export default function PostTrip({ token }) {
               <button type="button" aria-label="Increase seats" className="w-12 h-12" onClick={() => setSeats(Math.min(6, seats + 1))}>+</button>
             </div>
           </div>
-          <label className="text-label-md">Total trip cost (₹)
+          <label className="text-label-md">{mode === "fixed" ? "Otherwise split this total (₹)" : "Total trip cost (₹)"}
             <input type="number" min="1" max="20000" className={field} value={fare} onChange={(e) => setFare(e.target.value)} required />
           </label>
         </div>
@@ -67,13 +67,13 @@ export default function PostTrip({ token }) {
           ))}</fieldset>
         {mode === "fixed" && (
           <div className="grid grid-cols-2 gap-gutter-md">
-            <label className="text-label-md">Price per person (₹)<input type="number" min="1" max="20000" className={field} value={price} onChange={(e) => setPrice(e.target.value)} required /></label>
-            <label className="text-label-md">Minimum people<input type="number" min="2" max="6" className={field} value={min} onChange={(e) => setMin(e.target.value)} required /></label>
+            <label className="text-label-md">If more than this many people, each pays (₹)<input type="number" min="1" max="20000" className={field} value={price} onChange={(e) => setPrice(e.target.value)} required /></label>
+            <label className="text-label-md">Threshold (people, with you)<input type="number" min="2" max="6" className={field} value={min} onChange={(e) => setMin(e.target.value)} required /></label>
           </div>
         )}
         <div className="rounded-md border border-light-outline-variant p-gutter-md text-label-md">
           {Array.from({ length: seats }, (_, i) => i + 1).map((n) => (
-            <p key={n}>{n} rider{n > 1 && "s"}: ₹{mode === "fixed" && n >= min ? price || 0 : +(Math.ceil(((Number(fare) || 0) * 100) / n) / 100).toFixed(2)} each</p>
+            <p key={n}>{n} rider{n > 1 && "s"}: ₹{mode === "fixed" && n > min ? price || 0 : +(Math.ceil(((Number(fare) || 0) * 100) / n) / 100).toFixed(2)} each</p>
           ))}
         </div>
         <label className="text-label-md flex items-center gap-gutter-sm"><input type="checkbox" name="women" />Female-only ride</label>

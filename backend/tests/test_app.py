@@ -74,7 +74,33 @@ print("REPORT TESTS PASSED")
 fx=c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Town","departs_at":(datetime.now(timezone.utc)+timedelta(hours=60)).isoformat(),"seats":4,"fare":200,"mode":"fixed","per_person":50,"min_people":3}).json()["id"]
 assert get(fx,0)["share"]==200
 c.post(f"/trips/{fx}/join",headers=H[1]); assert get(fx,0)["share"]==100
-c.post(f"/trips/{fx}/join",headers=H[2]); assert get(fx,0)["share"]==50
+c.post(f"/trips/{fx}/join",headers=H[2]); assert get(fx,0)["share"]==66.67  # at the threshold: split
 assert c.get("/admin/dashboard",headers=H[1]).status_code==403
 assert c.get("/admin/dashboard",headers=H[3]).json()["stats"]["Students"]==3
 print("FARE AND ADMIN TESTS PASSED")
+A=H[3]
+from app.trips import share_of
+from app.models import TripExtra
+with Session() as db:
+    t=db.get(Trip,fx); db.get(TripExtra,fx).min_people=4
+    assert [share_of(db,t,n) for n in (1,2,3,4,5)]==[200,100,66.67,50,50]
+    db.rollback()
+c.post(f"/trips/{fx}/cancel",headers=H[2]); assert get(fx,0)["share"]==100  # someone leaves
+def login(e,p="p"): return c.post("/auth/login",json={"email":e,"password":p})
+assert c.post("/admin/users/2/block",headers=A).status_code==200
+r=login("s2@d.test"); assert r.status_code==403 and "Suspended" in r.json()["detail"]
+assert c.get("/trips",headers=H[1]).status_code==401
+c.post("/admin/users/2/unblock",headers=A); assert login("s2@d.test").status_code==200
+assert c.post("/admin/users/2/delete",headers=A).status_code==200
+assert login("s2@d.test").status_code==401
+with Session() as db:
+    db.add(User(email="s2@d.test",name="New",password_hash=h)); db.commit()  # same email is free again
+assert login("s2@d.test").status_code==200
+new={"name":"Ad Two","email":"a2@d.test","password":"password1"}
+assert c.post("/admin/admins",headers=H[2],json=new).status_code==403
+assert c.post("/admin/admins",headers=A,json=new).status_code==200 and login("a2@d.test","password1").status_code==200
+assert c.post("/admin/admins",headers=A,json=new).status_code==409
+ids=[a["id"] for a in c.get("/admin/admins",headers=A).json()]
+assert c.post(f"/admin/admins/{ids[1]}/deactivate",headers=A).status_code==200
+assert c.post(f"/admin/admins/{ids[0]}/deactivate",headers=A).status_code==400  # last admin
+print("ACCOUNT, ADMIN AND FARE TESTS PASSED")
