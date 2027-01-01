@@ -26,7 +26,7 @@ Sign up or sign in → Search or post a ride → Join → Confirm → Cancel if 
 ## Features for students
 
 ### Account and sign-in
-- Sign-up with a 6-digit code sent to an `@av.students.amrita.edu` or `@gmail.com` email.
+- Sign-up with a 6-digit code sent to an email on an allowed domain (`ALLOWED_EMAIL_DOMAIN`, comma-separated). Built for `@av.students.amrita.edu`, and other college domains can be added in that setting. `@gmail.com` is temporarily enabled so judges can test registration; remove it in production to limit spam accounts.
 - Registration asks for name, year, section, roll number, gender (required) and password.
 - Sign in with student ID or college email, show or hide password, and Remember me.
 - Forgot password using an email code.
@@ -152,6 +152,8 @@ TEST_DATABASE_URL="<test database url>" python -m tests.test_app
 They cover the last-seat clash, duplicates, confirmation, cancellation, fares, female-only rules, reports, suspension, deletion and admin permissions.
 
 ## Demo accounts
+> **Note for judges:** use the demo accounts below, or register with a `@gmail.com` address (temporarily allowed for evaluation; production would allow campus domains only).
+
 student1@demo.test, student2@demo.test and admin@demo.test. All demo data is made up.
 
 | Account | Password |
