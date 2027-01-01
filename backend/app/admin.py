@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
+from typing import Literal
 from pydantic import BaseModel, Field
-from sqlalchemy import ForeignKey, UniqueConstraint, select
+from sqlalchemy import DateTime, ForeignKey, UniqueConstraint, func, select
 from sqlalchemy.orm import Mapped, mapped_column
 from app.auth import current_user
 from app.db import Base, engine, get_db
@@ -15,11 +16,23 @@ class Report(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     reason: Mapped[str]
 
+class ReportDetail(Base):
+    __tablename__ = "report_details"
+    report_id: Mapped[int] = mapped_column(ForeignKey("reports.id"), primary_key=True)
+    details: Mapped[str] = mapped_column(default="")
+    status: Mapped[str] = mapped_column(default="Pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
 Base.metadata.create_all(engine)
 router = APIRouter()
 
 class NewReport(BaseModel):
-    reason: str = Field(min_length=3, max_length=200)
+    reason: Literal["Fake or misleading ride details", "Inappropriate behaviour", "Suspicious or unsafe activity",
+                    "Incorrect pickup or destination", "Spam or duplicate ride", "Other"]
+    details: str = Field(default="", max_length=500)
+
+class ReportStatus(BaseModel):
+    status: Literal["Pending", "Under Review", "Resolved"]
 
 def admin_user(user: User = Depends(current_user)):
     if user.role != "admin":
@@ -32,7 +45,10 @@ def report(trip_id: int, body: NewReport, user: User = Depends(current_user), db
         raise HTTPException(404, "Trip not found")
     if db.scalar(select(Report).where(Report.trip_id == trip_id, Report.user_id == user.id)):
         raise HTTPException(409, "You already reported this trip")
-    db.add(Report(trip_id=trip_id, user_id=user.id, reason=body.reason))
+    row = Report(trip_id=trip_id, user_id=user.id, reason=body.reason)
+    db.add(row)
+    db.flush()
+    db.add(ReportDetail(report_id=row.id, details=body.details.strip()))
     db.commit()
     return {"ok": True}
 
@@ -41,14 +57,33 @@ def overview(admin: User = Depends(admin_user), db=Depends(get_db)):
     rows = db.execute(select(Report, Trip, User)
         .join(Trip, Trip.id == Report.trip_id)
         .join(User, User.id == Trip.owner_id)
-        .where(Trip.status == "open")).all()
+        .order_by(Report.id.desc())).all()
     blocked = db.scalars(select(User).where(User.is_blocked)).all()
-    return {
-        "reports": [{"id": r.id, "trip_id": t.id, "route": f"{t.origin} to {t.destination}",
-                     "owner_id": u.id, "owner": u.name, "reason": r.reason,
-                     "destination": t.destination, "departs_at": t.departs_at} for r, t, u in rows],
-        "blocked": [{"id": u.id, "name": u.name} for u in blocked],
-    }
+    reports = []
+    for r, t, u in rows:
+        d = db.get(ReportDetail, r.id)
+        reports.append({
+            "id": r.id, "trip_id": t.id, "route": f"{t.origin} to {t.destination}",
+            "owner_id": u.id, "owner": u.name, "reason": r.reason,
+            "destination": t.destination, "departs_at": t.departs_at, "trip_open": t.status == "open",
+            "reporter_id": r.user_id, "reporter": db.get(User, r.user_id).name,
+            "details": d.details if d else "", "status": d.status if d else "Pending",
+            "submitted_at": d.created_at if d else None,
+        })
+    return {"reports": reports, "blocked": [{"id": u.id, "name": u.name} for u in blocked]}
+
+@router.post("/admin/reports/{report_id}/status")
+def set_status(report_id: int, body: ReportStatus, admin: User = Depends(admin_user), db=Depends(get_db)):
+    if not db.get(Report, report_id):
+        raise HTTPException(404, "Report not found")
+    row = db.get(ReportDetail, report_id)
+    if row:
+        row.status = body.status
+    else:
+        db.add(ReportDetail(report_id=report_id, status=body.status))
+    db.add(AuditLog(actor_id=admin.id, action=f"report {report_id} {body.status}"))
+    db.commit()
+    return {"ok": True}
 
 @router.post("/admin/trips/{trip_id}/cancel")
 def cancel_trip(trip_id: int, admin: User = Depends(admin_user), db=Depends(get_db)):

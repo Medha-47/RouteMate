@@ -1,6 +1,9 @@
+import { useState } from "react";
+import ReportDialog from "../ReportDialog.jsx";
 import { Badge, Header, Status, TripHead, card, primary, secondary, share, useApi, when } from "../ui.jsx";
 
 export default function TripDetails({ token, id }) {
+  const [reporting, setReporting] = useState(false);
   const { data: trips, message, setMessage, send } = useApi(token, "/trips");
   const t = trips?.find((x) => x.id === id);
   const { data: pickups } = useApi(token, `/maps/pickups/${id}`);
@@ -46,7 +49,8 @@ export default function TripDetails({ token, id }) {
             <button className={secondary} onClick={() => share(t, setMessage)}>Share</button>
             {t.joined && <button className={secondary} onClick={() => send(`/trips/${t.id}/cancel`, "Seat cancelled")}>Cancel</button>}
           </div>
-          <button className="text-label-sm underline self-end" onClick={() => send(`/trips/${t.id}/report`, "Trip reported", { reason: "Looks fake or spam" })}>Report trip</button>
+          <button className={secondary} onClick={() => setReporting(true)}>🚩 Report this ride</button>
+          {reporting && <ReportDialog token={token} tripId={t.id} onClose={() => setReporting(false)} />}
         </>
       )}
     </>

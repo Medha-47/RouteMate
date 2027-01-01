@@ -57,3 +57,14 @@ w=c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Airport","wo
 assert c.post(f"/trips/{w}/join",headers=H[1]).status_code==403
 assert get(g,0)["female"]==1 and all(t["id"]!=w for t in c.get("/trips",headers=H[1]).json())
 print("GENDER TESTS PASSED")
+rid=post(48)
+body={"reason":"Other","details":"test"}
+assert c.post(f"/trips/{rid}/report",headers=H[1],json=body).status_code==200
+assert c.post(f"/trips/{rid}/report",headers=H[1],json=body).status_code==409
+with Session() as db:
+    db.get(User,4).role="admin"; db.commit()
+rep=c.get("/admin",headers=H[3]).json()["reports"][0]
+assert rep["status"]=="Pending" and rep["details"]=="test" and rep["submitted_at"] and rep["trip_open"]
+assert c.post(f"/admin/reports/{rep['id']}/status",headers=H[3],json={"status":"Resolved"}).status_code==200
+assert c.get("/admin",headers=H[3]).json()["reports"][0]["status"]=="Resolved"
+print("REPORT TESTS PASSED")
