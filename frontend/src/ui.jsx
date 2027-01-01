@@ -37,7 +37,7 @@ export function Header({ title, subtitle, back, right }) {
     <header className="flex items-center justify-between gap-gutter-sm">
       <div className="flex items-center gap-gutter-sm">
         {back && (
-          <button type="button" aria-label="Back" onClick={() => go(back)} className={secondary}>
+          <button type="button" aria-label="Back" onClick={() => (window.history.length > 1 ? window.history.back() : go(back))} className="h-10 w-10 shrink-0 rounded bg-light-primary text-light-on-primary">
             <Icon name="arrow_back" />
           </button>
         )}

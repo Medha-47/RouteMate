@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Login from "./Login.jsx";
-import Admin from "./pages/Admin.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
 import MyRides from "./pages/MyRides.jsx";
 import PostTrip from "./pages/PostTrip.jsx";
 import TripDetails from "./pages/TripDetails.jsx";
@@ -12,6 +12,7 @@ const API = import.meta.env.VITE_API_URL;
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token") || sessionStorage.getItem("token"));
   const [user, setUser] = useState(null);
+  const [gender, setGender] = useState("");
   const [message, setMessage] = useState("");
   const [hash, setHash] = useState(window.location.hash);
 
@@ -39,8 +40,16 @@ export default function App() {
         return r.json();
       })
       .then(setUser)
+      .then(() => fetch(`${API}/trips/gender`, { headers: { Authorization: `Bearer ${token}` } }))
+      .then((r) => r.json()).then((d) => setGender(d.gender))
       .catch(() => setMessage("Could not load your account. Refresh to retry."));
   }, [token]);
+
+  async function chooseGender(value) {
+    const r = await fetch(`${API}/trips/gender`, { method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ gender: value }) });
+    if (r.ok) setGender(value);
+  }
 
   async function login(e) {
     e.preventDefault();
@@ -68,32 +77,38 @@ export default function App() {
   const [, name, id] = hash.split("/");
   const page = name && name !== "login" ? name : admin ? "admin" : "trips";
   const links = [["trips", "Find Rides", "local_taxi"], ["post", "Post a Ride", "add_circle"], ["rides", "My Rides", "confirmation_number"]];
-  if (admin) links.push(["admin", "Admin", "shield"]);
 
   let content;
-  if (page === "post") content = <PostTrip token={token} />;
+  if (admin) content = <Dashboard token={token} />;
+  else if (gender === "unspecified") content = (
+    <div className="flex flex-col gap-gutter-md">
+      <h1 className="font-headline text-headline-md">Select your gender to continue</h1>
+      <p className="text-body-md">It is required for female-only rides and can't be changed later.</p>
+      {["female", "male", "other"].map((g) => <button key={g} className="min-h-[48px] rounded border border-light-primary capitalize" onClick={() => chooseGender(g)}>{g}</button>)}
+    </div>
+  );
+  else if (page === "post") content = <PostTrip token={token} />;
   else if (page === "trip") content = <TripDetails key={id} token={token} id={Number(id)} />;
   else if (page === "rides") content = <MyRides token={token} />;
-  else if (page === "admin" && admin) content = <Admin token={token} />;
   else content = <TripList token={token} />;
 
   return (
     <>
-      <main className="w-full max-w-md md:max-w-3xl lg:max-w-6xl mx-auto p-page-margin pb-32 lg:pt-24 lg:pb-12 flex flex-col gap-gutter-lg">
-        <div className="flex justify-between items-center text-label-sm">
-          <span>Signed in as {user.name}</span>
-          <div className="flex items-center gap-gutter-md">
-            {admin && (
-              <button onClick={() => go("admin")} className="min-h-[40px] px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">
-                Admin
-              </button>
-            )}
-            <button onClick={logout} className="underline">Sign out</button>
-          </div>
+      <header className={`sticky top-0 ${admin ? "" : "lg:static lg:mt-20"} z-10 bg-white border-b border-light-outline-variant`}>
+        <div className="max-w-6xl mx-auto px-page-margin py-2 flex items-center gap-gutter-sm">
+          <img src="/logo.png" alt="" className="w-8 h-8" />
+          <span className="font-headline text-title-md">Route Mate</span>
+          {admin && <span className="rounded bg-light-primary text-light-on-primary text-label-md px-3 py-1">Admin</span>}
+          <span className="ml-auto text-label-sm truncate">{user.name}</span>
+          <button onClick={() => window.confirm("Are you sure you want to sign out?") && logout()} className="shrink-0 flex items-center gap-1 rounded border border-light-primary text-light-primary text-label-md px-3 py-1">
+            <Icon name="logout" />Sign out
+          </button>
         </div>
-        <div className={`flex flex-col gap-gutter-lg w-full mx-auto ${["trips", "rides", "admin"].includes(page) ? "" : "lg:max-w-2xl"}`}>{content}</div>
+      </header>
+      <main className="w-full max-w-md md:max-w-3xl lg:max-w-6xl mx-auto px-page-margin pt-gutter-md pb-32 lg:pb-12 flex flex-col gap-gutter-lg">
+        <div className={`flex flex-col gap-gutter-lg w-full mx-auto ${admin || ["trips", "rides"].includes(page) ? "" : "lg:max-w-2xl"}`}>{content}</div>
       </main>
-      <nav className="fixed bottom-0 lg:bottom-auto lg:top-0 z-20 inset-x-0 bg-white border-t lg:border-t-0 lg:border-b border-light-outline-variant">
+      {!admin && <nav className="fixed bottom-0 lg:bottom-auto lg:top-0 z-20 inset-x-0 bg-white border-t lg:border-t-0 lg:border-b border-light-outline-variant">
         <div className="max-w-md lg:max-w-6xl mx-auto flex items-center">
           <span className="hidden lg:flex items-center gap-gutter-sm mr-auto font-headline text-headline-md"><img src="/logo.png" alt="" className="w-10 h-10" />Route Mate</span>
           {links.map(([key, label, icon]) => (
@@ -102,7 +117,7 @@ export default function App() {
             </a>
           ))}
         </div>
-      </nav>
+      </nav>}
     </>
   );
 }

@@ -26,6 +26,7 @@ export default function TripDetails({ token, id }) {
             <TripHead trip={t} right={<Badge>{t.seats_left} left</Badge>} />
             <p className="text-body-md">Departure {when(t.departs_at)}</p>
             <p className="text-title-md">₹{t.share} per rider now</p>
+            <p className="text-label-md">Vehicle: {t.vehicle}</p>
           </article>
           <section className={card}>
             <h2 className="font-title text-title-md">Riders ({t.riders.length} of {t.seats})</h2>

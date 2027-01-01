@@ -57,3 +57,11 @@ class Gender(Base):
 class WomenOnly(Base):
     __tablename__ = "women_only"
     trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id"), primary_key=True)
+
+class TripExtra(Base):
+    __tablename__ = "trip_extras"
+    trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id"), primary_key=True)
+    vehicle: Mapped[str]
+    mode: Mapped[str]
+    per_person: Mapped[int]
+    min_people: Mapped[int]

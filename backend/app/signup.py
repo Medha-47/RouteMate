@@ -1,3 +1,4 @@
+from app.models import Gender
 """College email sign-up: OTP by email, then profile and password."""
 import hashlib
 import hmac
@@ -47,6 +48,7 @@ class Start(BaseModel):
 
 
 class Finish(Start):
+    gender: str = ""
     code: str = Field(pattern=r"^\d{6}$")
     name: str = Field(min_length=2, max_length=60)
     year: int = Field(ge=1, le=5)
@@ -120,6 +122,8 @@ def finish(body: Finish, db=Depends(get_db)):
         raise HTTPException(400, "Please agree to the use of your details")
     if len(body.password.encode()) > 72:
         raise HTTPException(400, "Password is too long")
+    if body.gender not in ("female", "male", "other"):
+        raise HTTPException(400, "Select your gender")
     otp = db.get(Otp, email, with_for_update=True)
     expired = not otp or datetime.now(timezone.utc) - otp.sent_at > timedelta(minutes=10)
     if expired or otp.attempts >= 5:
@@ -133,6 +137,7 @@ def finish(body: Finish, db=Depends(get_db)):
     try:
         db.add(user)
         db.flush()
+        db.add(Gender(user_id=user.id, gender=body.gender))
         db.add(Profile(user_id=user.id, year=body.year, section=body.section.strip().upper(),
                        roll_no=body.roll_no.strip().upper()))
         otp.code_hash = ""

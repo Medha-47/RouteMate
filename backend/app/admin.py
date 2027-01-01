@@ -6,7 +6,8 @@ from sqlalchemy import DateTime, ForeignKey, UniqueConstraint, func, select
 from sqlalchemy.orm import Mapped, mapped_column
 from app.auth import current_user
 from app.db import Base, engine, get_db
-from app.models import AuditLog, Booking, Trip, User
+from app.models import AuditLog, Booking, Trip, User, Gender
+from app.signup import Profile
 
 class Report(Base):
     __tablename__ = "reports"
@@ -127,3 +128,33 @@ def unblock(user_id: int, admin: User = Depends(admin_user), db=Depends(get_db))
     db.add(AuditLog(actor_id=admin.id, action=f"unblock user {user_id}"))
     db.commit()
     return {"ok": True}
+
+@router.get("/admin/dashboard")
+def dashboard(admin: User = Depends(admin_user), db=Depends(get_db)):
+    now = datetime.now(timezone.utc)
+    users = {u.id: u for u in db.scalars(select(User))}
+    trips = db.scalars(select(Trip).order_by(Trip.departs_at.desc())).all()
+    bookings = db.scalars(select(Booking).where(Booking.status == "joined")).all()
+    reports = db.scalars(select(Report)).all()
+    state = {t.id: "cancelled" if t.status != "open" else "completed" if t.departs_at <= now else "active" for t in trips}
+    rides = [{"id": t.id, "route": f"{t.origin} to {t.destination}", "host": users[t.owner_id].name,
+              "departs_at": t.departs_at, "state": state[t.id],
+              "passengers": [users[b.user_id].name for b in bookings if b.trip_id == t.id]} for t in trips]
+    students = []
+    for u in users.values():
+        if u.role != "student":
+            continue
+        p, g = db.get(Profile, u.id), db.get(Gender, u.id)
+        hosted = {t.id for t in trips if t.owner_id == u.id}
+        mine = {b.trip_id for b in bookings if b.user_id == u.id}
+        students.append({"id": u.id, "name": u.name, "email": u.email, "blocked": u.is_blocked,
+            "roll": p.roll_no if p else "", "year": p.year if p else "", "section": p.section if p else "",
+            "gender": g.gender if g else "not set", "reports": sum(r.trip_id in hosted for r in reports),
+            "history": [f"{r['route']} ({r['state']})" for r in rides if r["id"] in mine]})
+    resolved = db.scalars(select(ReportDetail.report_id).where(ReportDetail.status == "Resolved")).all()
+    logs = db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(50)).all()
+    return {"stats": {"Students": len(students), "Active rides": list(state.values()).count("active"),
+                      "Completed rides": list(state.values()).count("completed"),
+                      "Open reports": len(reports) - len(resolved), "Suspended": sum(s["blocked"] for s in students)},
+            "students": students, "rides": rides,
+            "logs": [{"id": l.id, "by": users[l.actor_id].name, "action": l.action, "at": l.created_at} for l in logs]}

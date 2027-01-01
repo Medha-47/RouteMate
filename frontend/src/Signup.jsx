@@ -50,7 +50,7 @@ export default function Signup({ onBack }) {
 
   return (
     <main className="login w-full max-w-md mx-auto p-page-margin flex flex-col gap-gutter-md">
-      <button type="button" onClick={onBack} className="self-start underline text-label-md">Back to sign in</button>
+      <button type="button" onClick={onBack} className="self-start min-h-[40px] px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">← Back to Sign In</button>
       <h1 className="font-headline text-headline-lg">Create account</h1>
       {!sent ? (
         <form onSubmit={sendCode} className="flex flex-col gap-gutter-md">
@@ -66,6 +66,9 @@ export default function Signup({ onBack }) {
           <select name="year" aria-label="Year" className={field} defaultValue="" required>
             <option value="" disabled>Year of study</option>
             {[1, 2, 3, 4, 5].map((y) => <option key={y} value={y}>Year {y}</option>)}
+          </select>
+          <select name="gender" aria-label="Gender" className={field} defaultValue="" required>
+            <option value="" disabled>Gender</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option>
           </select>
           <input name="section" placeholder="Section" aria-label="Section" className={field} required />
           <input name="roll_no" placeholder="Roll number" aria-label="Roll number" className={field} required />

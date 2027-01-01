@@ -31,7 +31,6 @@ function Preview({ from, to }) {
 
 export default function TripList({ token }) {
   const { data: trips, message, setMessage } = useApi(token, "/trips");
-  const { data: me, send } = useApi(token, "/trips/gender");
   const [from, setFrom] = useState(saved().from || null);
   const [to, setTo] = useState(saved().to || null);
   const [swaps, setSwaps] = useState(0);
@@ -96,9 +95,6 @@ export default function TripList({ token }) {
               <datalist id="budgets"><option value="100" /><option value="200" /><option value="300" /></datalist></label>
             <label className="text-label-md">How many riding?<select className={field} value={f.seats} onChange={set("seats")}>
               <option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
-            <label className="text-label-md">Your gender (optional)<select className={field} value={me?.gender || "unspecified"}
-              onChange={(e) => send("/trips/gender", "Saved", { gender: e.target.value })}>
-              <option value="unspecified">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option></select></label>
             <label className="text-label-md flex items-center gap-gutter-sm"><input type="checkbox" checked={f.female} onChange={set("female")} />Female-only rides</label>
           </div>
         )}
@@ -132,7 +128,7 @@ export default function TripList({ token }) {
                 {t.women_only && <Badge>Female-only</Badge>}
               </div>
               <h2 className="font-title text-title-md">📍 {t.origin} → {t.destination}</h2>
-              <p>🕒 {when(t.departs_at)}</p>
+              <p>🕒 {when(t.departs_at)} · {t.vehicle}</p>
               <p>👤 Posted by {t.host}{t.verified && " · Campus Verified"}</p>
               <p>💰 ₹{t.share}/person now</p>
               <p>🪑 {t.seats_left} seats left</p>

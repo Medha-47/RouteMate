@@ -8,6 +8,11 @@ export default function PostTrip({ token }) {
   const [destination, setDestination] = useState("");
   const [seats, setSeats] = useState(3);
   const [fare, setFare] = useState("");
+  const [vehicle, setVehicle] = useState("Car");
+  const [other, setOther] = useState("");
+  const [mode, setMode] = useState("equal");
+  const [price, setPrice] = useState("");
+  const [min, setMin] = useState(2);
   const [note, setNote] = useState("");
   const [from, setFrom] = useState(null);
   const [to, setTo] = useState(null);
@@ -18,7 +23,8 @@ export default function PostTrip({ token }) {
     setNote("");
     const { date, time, women } = Object.fromEntries(new FormData(e.target));
     const result = await send("/trips", "Trip posted", {
-      origin, destination, seats, women_only: !!women, fare: Number(fare), departs_at: new Date(`${date}T${time}`).toISOString(),
+      origin, destination, seats, women_only: !!women, fare: Number(fare), mode, per_person: mode === "fixed" ? Number(price) : 0, min_people: Number(min),
+      vehicle: vehicle === "Other" ? other : vehicle, departs_at: new Date(`${date}T${time}`).toISOString(),
     });
     if (!result) return;
     await send(`/maps/route/${result.id}`, "Route saved", { from_lat: from.lat, from_lon: from.lon, to_lat: to.lat, to_lon: to.lon });
@@ -43,14 +49,30 @@ export default function PostTrip({ token }) {
               <button type="button" aria-label="Increase seats" className="w-12 h-12" onClick={() => setSeats(Math.min(6, seats + 1))}>+</button>
             </div>
           </div>
-          <label className="text-label-md">Total fare (₹)
+          <label className="text-label-md">Total trip cost (₹)
             <input type="number" min="1" max="20000" className={field} value={fare} onChange={(e) => setFare(e.target.value)} required />
           </label>
         </div>
-        <p className="rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md text-label-md flex justify-between">
-          <span>Share if all seats fill</span>
-          <span className="text-light-primary">₹{Math.ceil((Number(fare) || 0) / seats)}</span>
-        </p>
+        <label className="text-label-md">Vehicle type
+          <select className={field} value={vehicle} onChange={(e) => setVehicle(e.target.value)}>
+            <option value="Car">🚗 Car</option><option value="Auto">🛺 Auto</option><option value="Bus">🚌 Bus</option><option value="Other">🏍️ Other</option>
+          </select></label>
+        {vehicle === "Other" && <input className={field} aria-label="Vehicle type" placeholder="Enter your vehicle type" minLength="2" maxLength="40" value={other} onChange={(e) => setOther(e.target.value)} required />}
+        <fieldset className="text-label-md flex flex-col gap-gutter-xs"><legend>How do you want to split the fare?</legend>
+          {[["equal", "Split total fare equally"], ["fixed", "Set a fixed price per person"]].map(([key, text]) => (
+            <label key={key} className="flex items-center gap-gutter-sm"><input type="radio" checked={mode === key} onChange={() => setMode(key)} />{text}</label>
+          ))}</fieldset>
+        {mode === "fixed" && (
+          <div className="grid grid-cols-2 gap-gutter-md">
+            <label className="text-label-md">Price per person (₹)<input type="number" min="1" max="20000" className={field} value={price} onChange={(e) => setPrice(e.target.value)} required /></label>
+            <label className="text-label-md">Minimum people<input type="number" min="2" max="6" className={field} value={min} onChange={(e) => setMin(e.target.value)} required /></label>
+          </div>
+        )}
+        <div className="rounded-md border border-light-outline-variant p-gutter-md text-label-md">
+          {Array.from({ length: seats }, (_, i) => i + 1).map((n) => (
+            <p key={n}>{n} rider{n > 1 && "s"}: ₹{mode === "fixed" && n >= min ? price || 0 : +(Math.ceil(((Number(fare) || 0) * 100) / n) / 100).toFixed(2)} each</p>
+          ))}
+        </div>
         <label className="text-label-md flex items-center gap-gutter-sm"><input type="checkbox" name="women" />Female-only ride</label>
         <Status message={note || message} />
         <button className={primary}>Post trip</button>

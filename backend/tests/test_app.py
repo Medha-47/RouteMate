@@ -25,6 +25,9 @@ Base.metadata.create_all(engine)
 h=bcrypt.hashpw(b"p",bcrypt.gensalt(4)).decode()
 with Session() as db:
     for i in range(1,5): db.add(User(email=f"s{i}@d.test",name=f"S{i}",password_hash=h))
+    db.flush()
+    from app.models import Gender
+    for i,u in enumerate(db.query(User).order_by(User.id)): db.add(Gender(user_id=u.id,gender="female" if i==0 else "male"))
     db.commit()
 c=TestClient(app)
 H=[{"Authorization":"Bearer "+c.post("/auth/login",json={"email":f"s{i}@d.test","password":"p"}).json()["token"]} for i in range(1,5)]
@@ -68,3 +71,10 @@ assert rep["status"]=="Pending" and rep["details"]=="test" and rep["submitted_at
 assert c.post(f"/admin/reports/{rep['id']}/status",headers=H[3],json={"status":"Resolved"}).status_code==200
 assert c.get("/admin",headers=H[3]).json()["reports"][0]["status"]=="Resolved"
 print("REPORT TESTS PASSED")
+fx=c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Town","departs_at":(datetime.now(timezone.utc)+timedelta(hours=60)).isoformat(),"seats":4,"fare":200,"mode":"fixed","per_person":50,"min_people":3}).json()["id"]
+assert get(fx,0)["share"]==200
+c.post(f"/trips/{fx}/join",headers=H[1]); assert get(fx,0)["share"]==100
+c.post(f"/trips/{fx}/join",headers=H[2]); assert get(fx,0)["share"]==50
+assert c.get("/admin/dashboard",headers=H[1]).status_code==403
+assert c.get("/admin/dashboard",headers=H[3]).json()["stats"]["Students"]==3
+print("FARE AND ADMIN TESTS PASSED")
