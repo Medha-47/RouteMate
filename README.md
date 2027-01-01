@@ -11,6 +11,15 @@ The free backend sleeps when idle, so the first request can take about a minute.
 ## The problem
 Students arrange off-campus rides through scattered WhatsApp posts. Matches get missed, people cancel late, costs are split by hand and it is hard to know who you are travelling with.
 
+### Why Route Mate over WhatsApp
+- **Route-order matching:** finds rides passing within 2 km of both your places, instead of scrolling through chat history.
+- **Automatic fares:** recalculated as riders join or leave.
+- **Accountability:** college email sign-up, confirmation deadlines, reports and admin moderation.
+- **Works with partial adoption:** share a ride link in an existing WhatsApp group; classmates sign up and join from it.
+
+### Notifications and users who don't respond
+Riders with real email addresses are emailed when someone joins, a seat is cancelled or released, their seat is confirmed, or an admin cancels the ride. Delivery is best-effort. Riders confirm within 24 hours of departure, and unconfirmed seats are released 3 hours before (applied on the next request to the app).
+
 ## User journey
 Sign up or sign in → Search or post a ride → Join → Confirm → Cancel if needed → Fare updates
 
@@ -118,7 +127,8 @@ Needs Python 3.11+, a current Node.js LTS and PostgreSQL.
 ```
 cd backend
 python -m venv .venv
-source .venv/Scripts/activate
+source .venv/Scripts/activate   # Windows Git Bash
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 python seed.py
@@ -142,12 +152,18 @@ TEST_DATABASE_URL="<test database url>" python -m tests.test_app
 They cover the last-seat clash, duplicates, confirmation, cancellation, fares, female-only rules, reports, suspension, deletion and admin permissions.
 
 ## Demo accounts
-student1@demo.test, student2@demo.test and admin@demo.test. Passwords are provided with the submission.
+student1@demo.test, student2@demo.test and admin@demo.test. All demo data is made up.
+
+| Account | Password |
+|---|---|
+| student1@demo.test, student2@demo.test | Likith@123 |
+| admin@demo.test | Medha@123 |
 
 ## Limitations
+- Intended for licensed cabs, not private cars for hire.
 - The email code proves inbox access only. Name, roll number and gender are self-declared.
 - Female-only rides are therefore not verified.
-- No payments, notifications or announcements.
+- No payments, push notifications or announcements.
 - Estimated pickup times ignore traffic.
 - A student leaving partway pays the same share as others.
 
@@ -160,4 +176,8 @@ student1@demo.test, student2@demo.test and admin@demo.test. Passwords are provid
 | Aleti Manvika | Testing |
 | Margani Ritesh | Documentation |
 
-
+## AI tool disclosure
+| Tool | Used for |
+|---|---|
+| Claude | Planning, code, tests, debugging and documentation |
+| Google Stitch | Screen designs |

@@ -8,6 +8,7 @@ from app.db import engine, get_db
 from app.models import Booking, Confirmation, Pickup, Trip, User, Gender, WomenOnly, TripExtra
 from typing import Literal
 from app.signup import Profile
+from app import notify
 
 router = APIRouter(prefix="/trips")
 Confirmation.__table__.create(engine, checkfirst=True)
@@ -43,6 +44,15 @@ def confirm(db, booking):
     if not db.get(Confirmation, booking.id):
         db.add(Confirmation(booking_id=booking.id))
 
+def riders_of(db, trip_id):
+    return db.scalars(select(User.email).join(Booking, Booking.user_id == User.id).where(
+        Booking.trip_id == trip_id, Booking.status == "joined")).all()
+
+def tell(db, trip, emails, what):
+    share = share_of(db, trip, count_riders(db, trip.id))
+    notify.send(emails, f"Route Mate: {what}",
+        f"{what}\n{trip.origin} to {trip.destination}\nFare now: Rs {share} per person.")
+
 def drop(db, trip, booking):
     booking.status = "cancelled"
     row = db.get(Confirmation, booking.id)
@@ -58,6 +68,8 @@ def drop(db, trip, booking):
         trip.status = "cancelled"
     elif trip.owner_id == booking.user_id:
         trip.owner_id = remaining.user_id
+    left = db.get(User, booking.user_id).email
+    tell(db, trip, [*riders_of(db, trip.id), left], "A seat was cancelled or released")
 
 def release_unconfirmed(db):
     now = datetime.now(timezone.utc)
@@ -204,6 +216,7 @@ def join_trip(trip_id: int, user: User = Depends(current_user), db=Depends(get_d
     if trip.departs_at <= datetime.now(timezone.utc) + CONFIRM_FROM:
         confirm(db, booking)
     db.commit()
+    tell(db, trip, riders_of(db, trip_id), "A rider joined your ride")
     return {"ok": True}
 
 @router.post("/{trip_id}/cancel")
@@ -226,6 +239,7 @@ def confirm_seat(trip_id: int, user: User = Depends(current_user), db=Depends(ge
         raise HTTPException(400, "Confirmation opens 24 hours before departure")
     confirm(db, booking)
     db.commit()
+    tell(db, trip, [user.email], "Your seat is confirmed")
     return {"ok": True}
 
 @router.get("/gender")
