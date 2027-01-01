@@ -17,6 +17,7 @@ export default function Admin({ token }) {
       <Header title="Admin" subtitle="Reported trips" right={<Badge>{trips.size} open</Badge>} />
       <Status message={message} />
       {data && trips.size === 0 && <p className={card}>No open reports.</p>}
+      <div className="grid gap-gutter-md md:grid-cols-2 lg:grid-cols-3 items-start">
       {[...trips.values()].map((r) => (
         <article key={r.trip_id} className={card}>
           <TripHead trip={{ origin: r.route.split(" to ")[0], destination: r.destination }} right={<Badge>Reported</Badge>} />
@@ -29,6 +30,7 @@ export default function Admin({ token }) {
           </div>
         </article>
       ))}
+      </div>
       {data?.blocked.map((u) => (
         <div key={u.id} className={card}>
           <p>{u.name} is blocked</p>

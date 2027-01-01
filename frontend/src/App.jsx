@@ -11,7 +11,7 @@ import { Icon, go } from "./ui.jsx";
 const API = import.meta.env.VITE_API_URL;
 
 export default function App() {
-  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [token, setToken] = useState(localStorage.getItem("token") || sessionStorage.getItem("token"));
   const [user, setUser] = useState(null);
   const [message, setMessage] = useState("");
   const [hash, setHash] = useState(window.location.hash);
@@ -24,6 +24,7 @@ export default function App() {
 
   function logout() {
     localStorage.removeItem("token");
+    sessionStorage.removeItem("token");
     setToken(null);
     setUser(null);
     setMessage("");
@@ -54,7 +55,7 @@ export default function App() {
       });
       if (!r.ok) return setMessage("Wrong email or password");
       const data = await r.json();
-      localStorage.setItem("token", data.token);
+      (form.remember ? localStorage : sessionStorage).setItem("token", data.token);
       setToken(data.token);
       setMessage("");
     } catch {
@@ -80,7 +81,7 @@ export default function App() {
 
   return (
     <>
-      <main className="w-full max-w-md mx-auto p-page-margin pb-32 flex flex-col gap-gutter-lg">
+      <main className="w-full max-w-md md:max-w-3xl lg:max-w-6xl mx-auto p-page-margin pb-32 lg:pt-24 lg:pb-12 flex flex-col gap-gutter-lg">
         <div className="flex justify-between items-center text-label-sm">
           <span>Signed in as {user.name}</span>
           <div className="flex items-center gap-gutter-md">
@@ -92,12 +93,13 @@ export default function App() {
             <button onClick={logout} className="underline">Sign out</button>
           </div>
         </div>
-        {content}
+        <div className={`flex flex-col gap-gutter-lg w-full mx-auto ${["trips", "rides", "admin"].includes(page) ? "" : "lg:max-w-2xl"}`}>{content}</div>
       </main>
-      <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-light-outline-variant">
-        <div className="max-w-md mx-auto flex">
+      <nav className="fixed bottom-0 lg:bottom-auto lg:top-0 z-20 inset-x-0 bg-white border-t lg:border-t-0 lg:border-b border-light-outline-variant">
+        <div className="max-w-md lg:max-w-6xl mx-auto flex items-center">
+          <span className="hidden lg:flex items-center gap-gutter-sm mr-auto font-headline text-headline-md"><img src="/logo.png" alt="" className="w-10 h-10" />Route Mate</span>
           {links.map(([key, label, icon]) => (
-            <a key={key} href={`#/${key}`} className={`flex-1 py-gutter-sm flex flex-col items-center text-label-sm ${page === key ? "text-light-primary" : "text-light-on-surface-variant"}`}>
+            <a key={key} href={`#/${key}`} className={`flex-1 lg:flex-none lg:px-6 py-gutter-sm flex flex-col items-center text-label-sm ${page === key ? "text-light-primary" : "text-light-on-surface-variant"}`}>
               <Icon name={icon} />{label}
             </a>
           ))}

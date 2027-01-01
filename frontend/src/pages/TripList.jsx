@@ -39,6 +39,7 @@ export default function TripList({ token }) {
       <Status message={message} />
       {!trips && !message && <p>Loading trips...</p>}
       {shown?.length === 0 && <p className={card}>No trips match. Change the filters or post one.</p>}
+      <div className="grid gap-gutter-md md:grid-cols-2 lg:grid-cols-3 items-start">
       {shown?.map((t) => (
         <article key={t.id} className={card}>
           <TripHead trip={t} right={<Badge>{t.seats_left} left</Badge>} />
@@ -56,6 +57,7 @@ export default function TripList({ token }) {
           <button className="text-label-md underline" onClick={() => go(`trip/${t.id}`)}>View details</button>
         </article>
       ))}
+      </div>
     </>
   );
 }

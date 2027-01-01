@@ -141,3 +141,49 @@ def finish(body: Finish, db=Depends(get_db)):
         db.rollback()
         raise HTTPException(409, "That email or roll number is already registered")
     return {"token": make_token(user)}
+
+
+class Reset(Start):
+    code: str = Field(pattern=r"^\d{6}$")
+    password: str = Field(min_length=8, max_length=72)
+
+
+@router.post("/reset/start")
+def reset_start(body: Start, db=Depends(get_db)):
+    email = college_email(body.email)
+    if not db.scalar(select(User).where(User.email == email)):
+        raise HTTPException(404, "No account with this email")
+    now = datetime.now(timezone.utc)
+    otp = db.get(Otp, email, with_for_update=True)
+    recent = otp and now - otp.sent_at < timedelta(days=1)
+    if otp and now - otp.sent_at < timedelta(seconds=60):
+        raise HTTPException(429, "Wait a minute before asking for another code")
+    if recent and otp.sends >= 5:
+        raise HTTPException(429, "Too many codes. Try again tomorrow.")
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    send_code(email, code)
+    db.merge(Otp(email=email, code_hash=digest(email, code), sent_at=now, attempts=0,
+                 sends=otp.sends + 1 if recent else 1))
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/reset/finish")
+def reset_finish(body: Reset, db=Depends(get_db)):
+    email = college_email(body.email)
+    if len(body.password.encode()) > 72:
+        raise HTTPException(400, "Password is too long")
+    otp = db.get(Otp, email, with_for_update=True)
+    if not otp or datetime.now(timezone.utc) - otp.sent_at > timedelta(minutes=10) or otp.attempts >= 5:
+        raise HTTPException(400, "Code expired. Ask for a new one.")
+    if not hmac.compare_digest(otp.code_hash, digest(email, body.code)):
+        otp.attempts += 1
+        db.commit()
+        raise HTTPException(400, "Wrong code")
+    user = db.scalar(select(User).where(User.email == email))
+    if not user:
+        raise HTTPException(404, "No account with this email")
+    user.password_hash = bcrypt.hashpw(body.password.encode(), bcrypt.gensalt()).decode()
+    otp.code_hash = ""
+    db.commit()
+    return {"ok": True}

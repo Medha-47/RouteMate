@@ -16,6 +16,7 @@ export default function MyRides({ token }) {
       </div>
       <Status message={message} />
       {shown?.length === 0 && <p className={card}>Nothing here yet.</p>}
+      <div className="grid gap-gutter-md md:grid-cols-2 lg:grid-cols-3 items-start">
       {shown?.map((r) => (
         <article key={r.id} className={card}>
           <TripHead trip={r} right={<Badge>{r.cancelled ? "Cancelled" : r.needs_confirm ? "Needs confirm" : r.confirmed ? "Confirmed" : "Booked"}</Badge>} />
@@ -30,6 +31,7 @@ export default function MyRides({ token }) {
           )}
         </article>
       ))}
+      </div>
     </>
   );
 }
