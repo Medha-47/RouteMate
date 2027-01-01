@@ -1,13 +1,48 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from math import ceil
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import func, select
 from app.auth import current_user
-from app.db import get_db
-from app.models import Booking, Trip, User
+from app.db import engine, get_db
+from app.models import Booking, Confirmation, Trip, User
 
 router = APIRouter(prefix="/trips")
+Confirmation.__table__.create(engine, checkfirst=True)
+
+# Riders confirm from 24 hours before departure. Unconfirmed seats are released 3 hours before.
+CONFIRM_FROM = timedelta(hours=24)
+RELEASE_AT = timedelta(hours=3)
+
+def confirm(db, booking):
+    if not db.get(Confirmation, booking.id):
+        db.add(Confirmation(booking_id=booking.id))
+
+def drop(db, trip, booking):
+    booking.status = "cancelled"
+    row = db.get(Confirmation, booking.id)
+    if row:
+        db.delete(row)
+    db.flush()
+    remaining = db.scalar(select(Booking).where(
+        Booking.trip_id == trip.id, Booking.status == "joined").order_by(Booking.id))
+    if not remaining:
+        trip.status = "cancelled"
+    elif trip.owner_id == booking.user_id:
+        trip.owner_id = remaining.user_id
+
+def release_unconfirmed(db):
+    now = datetime.now(timezone.utc)
+    due = db.scalars(select(Trip).where(
+        Trip.status == "open", Trip.departs_at > now,
+        Trip.departs_at <= now + RELEASE_AT).order_by(Trip.id).with_for_update()).all()
+    for trip in due:
+        late = db.scalars(select(Booking).where(
+            Booking.trip_id == trip.id, Booking.status == "joined",
+            Booking.id.not_in(select(Confirmation.booking_id)))).all()
+        for booking in late:
+            drop(db, trip, booking)
+    db.commit()
 
 class NewTrip(BaseModel):
     origin: str = Field(min_length=2, max_length=80)
@@ -28,12 +63,17 @@ def post_trip(body: NewTrip, user: User = Depends(current_user), db=Depends(get_
     trip = Trip(owner_id=user.id, **body.model_dump())
     db.add(trip)
     db.flush()
-    db.add(Booking(trip_id=trip.id, user_id=user.id))
+    booking = Booking(trip_id=trip.id, user_id=user.id)
+    db.add(booking)
+    db.flush()
+    if body.departs_at <= now + CONFIRM_FROM:
+        confirm(db, booking)
     db.commit()
     return {"id": trip.id}
 
 @router.get("")
 def list_trips(user: User = Depends(current_user), db=Depends(get_db)):
+    release_unconfirmed(db)
     now = datetime.now(timezone.utc)
     trips = db.scalars(select(Trip).where(
         Trip.status == "open", Trip.departs_at > now).order_by(Trip.departs_at)).all()
@@ -41,7 +81,12 @@ def list_trips(user: User = Depends(current_user), db=Depends(get_db)):
     for t in trips:
         riders = db.execute(select(User.id, User.name).join(Booking, Booking.user_id == User.id)
             .where(Booking.trip_id == t.id, Booking.status == "joined")).all()
+        mine = find_booking(db, t.id, user.id)
+        joined = bool(mine and mine.status == "joined")
+        confirmed = joined and db.get(Confirmation, mine.id) is not None
         result.append({
+            "confirmed": confirmed,
+            "needs_confirm": joined and not confirmed and t.departs_at <= now + CONFIRM_FROM,
             "id": t.id, "origin": t.origin, "destination": t.destination,
             "departs_at": t.departs_at, "seats_left": t.seats - len(riders),
             "share": ceil(t.fare / max(len(riders), 1)),
@@ -51,6 +96,7 @@ def list_trips(user: User = Depends(current_user), db=Depends(get_db)):
     return result
 
 def lock_trip(db, trip_id):
+    release_unconfirmed(db)
     trip = db.scalar(select(Trip).where(Trip.id == trip_id).with_for_update())
     if not trip or trip.status != "open" or trip.departs_at <= datetime.now(timezone.utc):
         raise HTTPException(404, "This trip is no longer available")
@@ -75,7 +121,11 @@ def join_trip(trip_id: int, user: User = Depends(current_user), db=Depends(get_d
     if booking:
         booking.status = "joined"
     else:
-        db.add(Booking(trip_id=trip_id, user_id=user.id))
+        booking = Booking(trip_id=trip_id, user_id=user.id)
+        db.add(booking)
+    db.flush()
+    if trip.departs_at <= datetime.now(timezone.utc) + CONFIRM_FROM:
+        confirm(db, booking)
     db.commit()
     return {"ok": True}
 
@@ -85,13 +135,18 @@ def cancel_booking(trip_id: int, user: User = Depends(current_user), db=Depends(
     booking = find_booking(db, trip_id, user.id)
     if not booking or booking.status != "joined":
         raise HTTPException(404, "You are not on this trip")
-    booking.status = "cancelled"
-    db.flush()
-    remaining = db.scalar(select(Booking).where(
-        Booking.trip_id == trip_id, Booking.status == "joined").order_by(Booking.id))
-    if not remaining:
-        trip.status = "cancelled"
-    elif trip.owner_id == user.id:
-        trip.owner_id = remaining.user_id
+    drop(db, trip, booking)
+    db.commit()
+    return {"ok": True}
+
+@router.post("/{trip_id}/confirm")
+def confirm_seat(trip_id: int, user: User = Depends(current_user), db=Depends(get_db)):
+    trip = lock_trip(db, trip_id)
+    booking = find_booking(db, trip_id, user.id)
+    if not booking or booking.status != "joined":
+        raise HTTPException(404, "You are not on this trip")
+    if trip.departs_at > datetime.now(timezone.utc) + CONFIRM_FROM:
+        raise HTTPException(400, "Confirmation opens 24 hours before departure")
+    confirm(db, booking)
     db.commit()
     return {"ok": True}

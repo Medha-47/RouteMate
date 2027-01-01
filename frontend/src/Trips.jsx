@@ -174,6 +174,12 @@ export default function Trips({ token }) {
             <p className="text-title-md">₹{t.share} per rider now</p>
             <p className="text-light-on-surface-variant">Riders: {t.riders.join(", ")}</p>
           </div>
+          {t.needs_confirm && (
+            <button className={primary} onClick={() => send(`/trips/${t.id}/confirm`, "Seat confirmed")}>
+              Confirm seat, or it is released 3 hours before departure
+            </button>
+          )}
+          {t.confirmed && <p className="text-label-md text-light-primary">Your seat is confirmed</p>}
           <div className="grid grid-cols-3 gap-gutter-sm">
             <button className={secondary} onClick={() => share(t)}><Icon name="share" />Share</button>
             {t.joined ? (
