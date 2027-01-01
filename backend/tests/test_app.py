@@ -1,0 +1,50 @@
+"""End-to-end tests. They ERASE the database they run on, so use a separate one.
+
+Run from backend/:  TEST_DATABASE_URL=<url of a database named ...test> python -m tests.test_app
+"""
+import os
+import sys
+from urllib.parse import urlparse
+
+url = os.environ.get("TEST_DATABASE_URL", "")
+if not urlparse(url).path.endswith("test"):
+    sys.exit("Set TEST_DATABASE_URL to a separate database whose name ends in 'test'")
+os.environ["DATABASE_URL"] = url
+os.environ.setdefault("JWT_SECRET", "test-secret-test-secret-test-secret")
+os.environ.setdefault("FRONTEND_URL", "http://localhost:5173")
+
+from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor
+import bcrypt
+from fastapi.testclient import TestClient
+from app.db import Base, engine, Session
+from app.models import User, Trip
+from app.main import app
+Base.metadata.drop_all(engine)
+Base.metadata.create_all(engine)
+h=bcrypt.hashpw(b"p",bcrypt.gensalt(4)).decode()
+with Session() as db:
+    for i in range(1,5): db.add(User(email=f"s{i}@d.test",name=f"S{i}",password_hash=h))
+    db.commit()
+c=TestClient(app)
+H=[{"Authorization":"Bearer "+c.post("/auth/login",json={"email":f"s{i}@d.test","password":"p"}).json()["token"]} for i in range(1,5)]
+def post(hours,seats=3):
+    return c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Airport","departs_at":(datetime.now(timezone.utc)+timedelta(hours=hours)).isoformat(),"seats":seats,"fare":900}).json()["id"]
+def get(i,u): return next(t for t in c.get("/trips",headers=H[u]).json() if t["id"]==i)
+a=post(48); assert c.post(f"/trips/{a}/join",headers=H[1]).status_code==200
+assert c.post(f"/trips/{a}/confirm",headers=H[1]).status_code==400
+def move(i,hours):
+    with Session() as db:
+        db.get(Trip,i).departs_at=datetime.now(timezone.utc)+timedelta(hours=hours); db.commit()
+move(a,10); assert get(a,1)["needs_confirm"]
+assert c.post(f"/trips/{a}/confirm",headers=H[1]).status_code==200
+move(a,2); t=get(a,1); assert t["riders"]==["S2"] and t["share"]==900, t
+assert c.post(f"/trips/{a}/join",headers=H[0]).status_code==200 and get(a,0)["confirmed"]
+assert c.post(f"/trips/{a}/cancel",headers=H[0]).status_code==200
+b=post(48,2)
+with ThreadPoolExecutor(3) as ex: codes=sorted(ex.map(lambda u:c.post(f"/trips/{b}/join",headers=H[u]).status_code,[1,2,3]))
+assert codes==[200,409,409],codes
+assert c.post(f"/trips/{b}/join",headers=H[0]).status_code==409  # duplicate booking
+assert c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Airport","departs_at":"2020-01-01T00:00:00Z","seats":3,"fare":900}).status_code==400  # past date
+assert c.get("/admin",headers=H[0]).status_code==403  # students cannot use admin
+print("ALL TESTS PASSED")
