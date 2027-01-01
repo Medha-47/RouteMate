@@ -1,0 +1,44 @@
+import { Badge, Header, Status, TripHead, card, primary, secondary, share, useApi, when } from "../ui.jsx";
+
+export default function TripDetails({ token, id }) {
+  const { data: trips, message, setMessage, send } = useApi(token, "/trips");
+  const t = trips?.find((x) => x.id === id);
+
+  return (
+    <>
+      <Header title="Trip details" back="trips" right={t && <Badge>{t.seats_left > 0 ? "Open" : "Trip full"}</Badge>} />
+      <Status message={message} />
+      {!trips && !message && <p>Loading...</p>}
+      {trips && !t && <p className={card}>This trip is no longer available.</p>}
+      {t && (
+        <>
+          <article className={card}>
+            <TripHead trip={t} right={<Badge>{t.seats_left} left</Badge>} />
+            <p className="text-body-md">Departure {when(t.departs_at)}</p>
+            <p className="text-title-md">₹{t.share} per rider now</p>
+          </article>
+          <section className={card}>
+            <h2 className="font-title text-title-md">Riders ({t.riders.length} of {t.seats})</h2>
+            {t.rider_info.map((r, i) => (
+              <div key={i} className="flex justify-between gap-gutter-sm">
+                <span>{r.name}{r.you && " (you)"}</span>
+                <Badge>{r.host ? "Host" : r.confirmed ? "Confirmed" : "Joined"}</Badge>
+              </div>
+            ))}
+          </section>
+          {t.needs_confirm && <button className={primary} onClick={() => send(`/trips/${t.id}/confirm`, "Seat confirmed")}>Confirm my seat</button>}
+          {!t.joined && (
+            <button className={primary} disabled={t.seats_left <= 0} onClick={() => send(`/trips/${t.id}/join`, "Seat booked")}>
+              {t.seats_left > 0 ? "Join" : "Trip full"}
+            </button>
+          )}
+          <div className="grid grid-cols-2 gap-gutter-sm">
+            <button className={secondary} onClick={() => share(t, setMessage)}>Share</button>
+            {t.joined && <button className={secondary} onClick={() => send(`/trips/${t.id}/cancel`, "Seat cancelled")}>Cancel</button>}
+          </div>
+          <button className="text-label-sm underline self-end" onClick={() => send(`/trips/${t.id}/report`, "Trip reported", { reason: "Looks fake or spam" })}>Report trip</button>
+        </>
+      )}
+    </>
+  );
+}

@@ -48,3 +48,6 @@ assert c.post(f"/trips/{b}/join",headers=H[0]).status_code==409  # duplicate boo
 assert c.post("/trips",headers=H[0],json={"origin":"Gate","destination":"Airport","departs_at":"2020-01-01T00:00:00Z","seats":3,"fare":900}).status_code==400  # past date
 assert c.get("/admin",headers=H[0]).status_code==403  # students cannot use admin
 print("ALL TESTS PASSED")
+mine = c.get("/trips/mine", headers=H[0])
+assert mine.status_code == 200 and any(r["cancelled"] for r in mine.json())  # my rides
+print("MY RIDES TEST PASSED")

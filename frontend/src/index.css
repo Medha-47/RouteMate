@@ -8,8 +8,4 @@
 @layer base {
   body { @apply bg-light-surface text-light-on-surface font-body antialiased; }
   .material-symbols-outlined { width: 1em; overflow: hidden; }
-  /* Temporary styles until the admin page is converted */
-  .legacy button { @apply rounded bg-light-primary text-light-on-primary px-4 py-3 m-1; }
-  .legacy h2 { @apply font-headline text-headline-md mb-2; }
-  .legacy article { @apply border border-light-outline-variant rounded-md p-4 my-3 bg-white; }
 }

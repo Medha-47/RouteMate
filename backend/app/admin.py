@@ -45,7 +45,8 @@ def overview(admin: User = Depends(admin_user), db=Depends(get_db)):
     blocked = db.scalars(select(User).where(User.is_blocked)).all()
     return {
         "reports": [{"id": r.id, "trip_id": t.id, "route": f"{t.origin} to {t.destination}",
-                     "owner_id": u.id, "owner": u.name, "reason": r.reason} for r, t, u in rows],
+                     "owner_id": u.id, "owner": u.name, "reason": r.reason,
+                     "destination": t.destination, "departs_at": t.departs_at} for r, t, u in rows],
         "blocked": [{"id": u.id, "name": u.name} for u in blocked],
     }
 

@@ -79,8 +79,9 @@ def list_trips(user: User = Depends(current_user), db=Depends(get_db)):
         Trip.status == "open", Trip.departs_at > now).order_by(Trip.departs_at)).all()
     result = []
     for t in trips:
-        riders = db.execute(select(User.id, User.name).join(Booking, Booking.user_id == User.id)
-            .where(Booking.trip_id == t.id, Booking.status == "joined")).all()
+        riders = db.execute(select(User.id, User.name, Booking.id.label("booking_id"))
+            .join(Booking, Booking.user_id == User.id)
+            .order_by(Booking.id).where(Booking.trip_id == t.id, Booking.status == "joined")).all()
         mine = find_booking(db, t.id, user.id)
         joined = bool(mine and mine.status == "joined")
         confirmed = joined and db.get(Confirmation, mine.id) is not None
@@ -91,7 +92,32 @@ def list_trips(user: User = Depends(current_user), db=Depends(get_db)):
             "departs_at": t.departs_at, "seats_left": t.seats - len(riders),
             "share": ceil(t.fare / max(len(riders), 1)),
             "riders": [r.name for r in riders],
+            "seats": t.seats,
+            "rider_info": [{
+                "name": r.name, "host": r.id == t.owner_id, "you": r.id == user.id,
+                "confirmed": db.get(Confirmation, r.booking_id) is not None,
+            } for r in riders],
             "joined": any(r.id == user.id for r in riders),
+        })
+    return result
+
+@router.get("/mine")
+def my_rides(user: User = Depends(current_user), db=Depends(get_db)):
+    release_unconfirmed(db)
+    rows = db.execute(select(Booking, Trip).join(Trip, Trip.id == Booking.trip_id)
+        .where(Booking.user_id == user.id).order_by(Trip.departs_at)).all()
+    now = datetime.now(timezone.utc)
+    result = []
+    for booking, t in rows:
+        cancelled = booking.status != "joined" or t.status != "open"
+        if not cancelled and t.departs_at <= now:
+            continue
+        confirmed = db.get(Confirmation, booking.id) is not None
+        result.append({
+            "id": t.id, "origin": t.origin, "destination": t.destination,
+            "departs_at": t.departs_at, "cancelled": cancelled, "confirmed": confirmed,
+            "needs_confirm": not cancelled and not confirmed and t.departs_at <= now + CONFIRM_FROM,
+            "share": ceil(t.fare / max(count_riders(db, t.id), 1)),
         })
     return result
 

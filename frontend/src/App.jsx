@@ -1,7 +1,11 @@
-import Admin from "./Admin.jsx";
-import Login from "./Login.jsx";
 import { useEffect, useState } from "react";
-import Trips from "./Trips.jsx";
+import Login from "./Login.jsx";
+import Admin from "./pages/Admin.jsx";
+import MyRides from "./pages/MyRides.jsx";
+import PostTrip from "./pages/PostTrip.jsx";
+import TripDetails from "./pages/TripDetails.jsx";
+import TripList from "./pages/TripList.jsx";
+import { Icon, go } from "./ui.jsx";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -9,11 +13,20 @@ export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [user, setUser] = useState(null);
   const [message, setMessage] = useState("");
+  const [hash, setHash] = useState(window.location.hash);
+
+  useEffect(() => {
+    const update = () => { setHash(window.location.hash); window.scrollTo(0, 0); };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
 
   function logout() {
     localStorage.removeItem("token");
     setToken(null);
     setUser(null);
+    setMessage("");
+    go("login");
   }
 
   useEffect(() => {
@@ -48,22 +61,39 @@ export default function App() {
     }
   }
 
-  if (user)
-    return (
-      <main className="w-full max-w-md mx-auto p-page-margin flex flex-col gap-gutter-lg">
-        <header className="flex items-center justify-between gap-gutter-md">
-          <div>
-            <h1 className="font-headline text-headline-md">Route Mate</h1>
-            <p className="text-label-sm text-light-on-surface-variant">Signed in as {user.name}</p>
-          </div>
-          <button onClick={logout} className="min-h-[44px] px-gutter-md rounded border border-light-outline-variant bg-white text-label-md">
-            Sign out
-          </button>
-        </header>
-        {user.role === "admin" && <div className="legacy"><Admin token={token} /></div>}
-        <Trips token={token} />
-      </main>
-    );
+  if (!user) return <Login onSubmit={login} message={token ? message || "Loading your account..." : message} />;
 
-  return <Login onSubmit={login} message={message} />;
+  const admin = user.role === "admin";
+  const [, name, id] = hash.split("/");
+  const page = name && name !== "login" ? name : admin ? "admin" : "trips";
+  const links = [["trips", "Trips", "local_taxi"], ["post", "Post", "add_circle"], ["rides", "My rides", "list"]];
+  if (admin) links.push(["admin", "Admin", "shield"]);
+
+  let content;
+  if (page === "post") content = <PostTrip token={token} />;
+  else if (page === "trip") content = <TripDetails key={id} token={token} id={Number(id)} />;
+  else if (page === "rides") content = <MyRides token={token} />;
+  else if (page === "admin" && admin) content = <Admin token={token} />;
+  else content = <TripList token={token} />;
+
+  return (
+    <>
+      <main className="w-full max-w-md mx-auto p-page-margin pb-32 flex flex-col gap-gutter-lg">
+        <div className="flex justify-between text-label-sm">
+          <span>Signed in as {user.name}</span>
+          <button onClick={logout} className="underline">Sign out</button>
+        </div>
+        {content}
+      </main>
+      <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-light-outline-variant">
+        <div className="max-w-md mx-auto flex">
+          {links.map(([key, label, icon]) => (
+            <a key={key} href={`#/${key}`} className={`flex-1 py-gutter-sm flex flex-col items-center text-label-sm ${page === key ? "text-light-primary" : "text-light-on-surface-variant"}`}>
+              <Icon name={icon} />{label}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </>
+  );
 }
