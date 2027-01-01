@@ -41,6 +41,15 @@ def search(q):
 def places(q: str = Query(min_length=3, max_length=100), user: User = Depends(current_user)):
     return search(q.strip().lower())
 
+@lru_cache(maxsize=500)
+def name_of(lat, lon):
+    query = urllib.parse.urlencode({"lat": lat, "lon": lon, "format": "jsonv2"})
+    return fetch_json(f"https://nominatim.openstreetmap.org/reverse?{query}").get("display_name", "Pinned point")
+
+@router.get("/reverse")
+def reverse(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180), user: User = Depends(current_user)):
+    return {"name": name_of(round(lat, 5), round(lon, 5))}
+
 class Leg(BaseModel):
     from_lat: float = Field(ge=-90, le=90)
     from_lon: float = Field(ge=-180, le=180)
