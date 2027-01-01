@@ -101,8 +101,7 @@ They cover login, the last-seat clash, duplicate booking, confirmation release, 
 | [Neon](https://neon.com) | PostgreSQL database |
 | [Brevo](https://www.brevo.com) | Sending sign-up codes by email |
 | [Google Fonts](https://fonts.google.com) | Fonts and icons |
-| [Photon](https://photon.komoot.io) | Location suggestions while typing |
-| [Nominatim](https://nominatim.org) | Place names for map pins and current location |
+| [Nominatim](https://nominatim.org) | Place search and place names |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Map data and tiles |
 | [OSRM](https://project-osrm.org) | Road routes for ride matching |
 

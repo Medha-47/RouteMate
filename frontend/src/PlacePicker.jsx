@@ -45,30 +45,10 @@ function MapModal({ token, start, onClose, onConfirm }) {
 
 export default function PlacePicker({ token, label, placeholder, onPick, initial, locate }) {
   const [text, setText] = useState(initial?.name.slice(0, 80) || "");
-  const [typed, setTyped] = useState("");
   const [results, setResults] = useState(null);
   const [note, setNote] = useState("");
   const [modal, setModal] = useState(false);
 
-  useEffect(() => {
-    if (typed.trim().length < 3) return setResults(null);
-    const stop = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const query = new URLSearchParams({ q: typed.trim(), limit: 5, lat: 16.5062, lon: 80.648 });
-        const r = await fetch(`https://photon.komoot.io/api/?${query}`, { signal: stop.signal });
-        if (!r.ok) throw new Error();
-        const { features } = await r.json();
-        setResults(features.map((f) => ({ name: label_of(f.properties), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] })));
-        setNote(features.length ? "" : "No places found. Try the map.");
-      } catch (e) {
-        if (e.name !== "AbortError") setNote("Suggestions unavailable. Tap Search instead.");
-      }
-    }, 500);
-    return () => { clearTimeout(timer); stop.abort(); };
-  }, [typed]);
-
-  // Backup search through our backend. Runs only on Enter or a tap, never while typing.
   async function search() {
     if (text.trim().length < 3) return setNote("Type at least 3 letters.");
     setNote("Searching...");
@@ -82,7 +62,7 @@ export default function PlacePicker({ token, label, placeholder, onPick, initial
 
   function pick(p) {
     setText(p.name.slice(0, 80));
-    setTyped(""); setResults(null); setNote(""); setModal(false);
+    setResults(null); setNote(""); setModal(false);
     try { localStorage.setItem("recent", JSON.stringify([p, ...recents().filter((x) => x.name !== p.name)].slice(0, 4))); } catch {}
     onPick(p);
   }
@@ -104,9 +84,10 @@ export default function PlacePicker({ token, label, placeholder, onPick, initial
     <div className="flex flex-col gap-gutter-xs" onFocus={() => setFocus(true)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setFocus(false); setResults(null); } }}>
       <label className="text-label-md">{label}</label>
-      <div className="relative">
+      <div className="flex gap-gutter-xs">
+      <div className="relative flex-1">
         <input className={`${field} pr-12`} aria-label={label} placeholder={placeholder} value={text}
-          onChange={(e) => { setText(e.target.value); setTyped(e.target.value); onPick(null); }}
+          onChange={(e) => { setText(e.target.value); setResults(null); onPick(null); }}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }} />
         <button type="button" aria-label={`Choose ${label} on map`} className="absolute right-0 top-0 h-12 w-12" onClick={() => setModal(true)}>📍</button>
         {list.length > 0 && (
@@ -117,10 +98,11 @@ export default function PlacePicker({ token, label, placeholder, onPick, initial
           </div>
         )}
       </div>
+      <button type="button" className={secondary} onClick={search}>Find</button>
+      </div>
       <div className="flex gap-gutter-md text-label-sm underline">
         {locate && <button type="button" onClick={here}>◎ Use my current location</button>}
         <button type="button" onClick={() => setModal(true)}>Choose on map</button>
-        <button type="button" onClick={search}>Search</button>
       </div>
       {note && <p className="text-label-sm" role="status">{note}</p>}
       {modal && <MapModal token={token} onClose={() => setModal(false)} onConfirm={pick} />}
