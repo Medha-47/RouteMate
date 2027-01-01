@@ -1,32 +1,101 @@
-# Getting Started
+# Route Mate
 
-To be able to run this application locally you must have the following installed.
+Campus ride-sharing for trips to airports and railway stations: find people travelling at the same time, share a cab and split the fare.
 
-- [NodeJS](https://nodejs.org/en/)
-- [Yarn (package manager)](https://yarnpkg.com/getting-started/install)
+| Live app | API docs | Demo video |
+|---|---|---|
+| https://route-mate-sigma.vercel.app | https://routemate-xmrf.onrender.com/docs | `<add link>` |
 
-Alternatively this repository will also be available via codesandbox so you can modify and view the code.
+> The free backend sleeps when idle. The first request can take about a minute.
 
-If running this application locally key scripts are
+## The problem
+Students arrange off-campus rides through scattered WhatsApp posts. Matches get missed, people cancel late, costs are split by hand and it is hard to know who you are travelling with.
 
-- `yarn install` to install dependencies
-- `yarn start` to run the application in development mode (will auto-refresh the page when changes are made to the code)
-- `yarn build` to build a production version of the code, which can be hosted somewhere.
+## Workflow
+`Sign in → Post or find a trip → Join → Confirm → Cancel if needed → Shares update`
 
-# Key Terms
-- Latitude (lat) -90 through to +90. Representing south to north respectively.
-- Longitutde (lon or lng), -180 through to +180. Representing west to east respectively.
+## Features
+- Student sign-up with a one-time code sent to an `@av.students.amrita.edu` address, then password login
+- Pre-created demo accounts for judges
+- Post trips; filter by destination and date
+- Seat booking that cannot overfill a cab
+- Cancellation with automatic re-splitting
+- Riders who joined early confirm within 24 hours of departure; unconfirmed seats are released 3 hours before
+- Report trips; admin can cancel trips and block or unblock users, with an audit log
 
-# Key Dependencies
+## Architecture
+```mermaid
+flowchart LR
+    U[Browser] --> F[React + Vite on Vercel]
+    F -->|REST + JWT| B[FastAPI on Render]
+    B --> D[(PostgreSQL on Neon)]
+```
+Tables: `users`, `trips`, `bookings`, `confirmations`, `reports`, `audit_log`, `profiles`, `otps`
 
-This application utilises both MapLibre and Leaflet as mapping libraries, as you can toggle between them.
-The relavent code for both, are code-splitted out so it's required for both to be download by the browser.
+## Messy cases
+| Case | Handling |
+|---|---|
+| Two users take the last seat | Trip row locked with `SELECT ... FOR UPDATE` |
+| Duplicate booking or report | Checked in code, backed by unique constraints |
+| Spam | Limit of 5 upcoming trips per user, date and value checks, reporting |
+| Unresponsive rider | Seat released after the confirmation deadline (applied on the next request) |
+| Abuse | Admin cancels or blocks; the action is logged |
 
-- [MapLibre](https://maplibre.org/maplibre-gl-js-docs/api/)
-- [Leaflet](https://leafletjs.com/reference.html)
+## Run locally
+Needs Python 3.11+, a current Node.js LTS and a PostgreSQL database.
 
-Material UI is used as our main style library, utilising the default MUI theme.
-- [Material UI](https://mui.com/material-ui/)
+Backend:
+```bash
+cd backend
+python -m venv .venv
+source .venv/Scripts/activate   # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env            # then fill in the variables below
+python seed.py
+uvicorn app.main:app --reload
+```
+`.env` needs `DATABASE_URL`, `FRONTEND_URL`, `JWT_SECRET`, `DEMO_PASSWORD` and `ADMIN_PASSWORD`. Sign-up also needs `BREVO_API_KEY`, `MAIL_FROM` and `ALLOWED_EMAIL_DOMAIN`.
 
-React Icons is used for a handful of icons throughout the application.
-- [React Icons](https://react-icons.github.io/react-icons/)
+Frontend:
+```bash
+cd frontend
+npm install
+echo "VITE_API_URL=http://localhost:8000" > .env
+npm run dev
+```
+
+## Tests
+Tests erase their database, so create a separate one whose name ends in `test`.
+```bash
+cd backend
+pip install -r requirements-dev.txt
+TEST_DATABASE_URL="<test database url>" python -m tests.test_app
+```
+They cover login, the last-seat clash, duplicate booking, confirmation release, cancellation, past dates and admin permissions.
+
+## Demo accounts
+`student1@demo.test`, `student2@demo.test` and `admin@demo.test`. Passwords are provided with the submission. All data is made up.
+
+## Limitations and future work
+- The code proves access to a college inbox. Name, year, section and roll number are self-declared.
+- No password reset yet.
+- No payments or ride notifications.
+- Intended for sharing licensed cabs, not private cars for hire.
+- Free hosting is not sized for heavy load.
+
+## Team
+| Name | Role |
+|---|---|
+| Ganti Medha | Backend |
+| Rayapati Likith | Frontend |
+| Aleti Manvika | Testing |
+| Margani Ritesh | Documentation |
+
+## AI tool disclosure
+| Tool | Used for |
+|---|---|
+| Claude | Planning, code, tests, debugging and this README |
+| Google Stitch | Screen designs |
+
+## Open-source credits
+React, Vite, Tailwind CSS, FastAPI, Pydantic, SQLAlchemy, Psycopg, Uvicorn, PyJWT, bcrypt, python-dotenv, HTTPX. Email codes are sent through the Brevo API.

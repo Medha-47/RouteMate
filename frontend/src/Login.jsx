@@ -1,3 +1,6 @@
+import { useState } from "react";
+import Signup from "./Signup.jsx";
+
 function Icon({ name, className = "" }) {
   return (
     <span className={`material-symbols-outlined ${className}`} aria-hidden="true">
@@ -10,6 +13,9 @@ const field =
   "w-full min-h-[52px] rounded border-light-outline-variant bg-white text-body-lg focus:border-light-primary focus:ring-light-primary";
 
 export default function Login({ onSubmit, message }) {
+  const [signup, setSignup] = useState(false);
+  if (signup) return <Signup onBack={() => setSignup(false)} />;
+
   return (
     <main className="login min-h-screen w-full max-w-md mx-auto px-page-margin pt-gutter-xl pb-gutter-lg flex flex-col justify-between gap-gutter-xl">
       <header className="flex flex-col gap-gutter-lg pt-gutter-md">
@@ -48,6 +54,9 @@ export default function Login({ onSubmit, message }) {
         <input name="password" type="password" placeholder="Password" aria-label="Password" autoComplete="current-password" className={field} required />
         <button className="w-full min-h-[56px] rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">
           Sign in
+        </button>
+        <button type="button" onClick={() => setSignup(true)} className="underline text-label-md">
+          New student? Create an account
         </button>
         <p role="status" className="text-center text-body-md text-light-on-surface-variant">{message}</p>
       </form>

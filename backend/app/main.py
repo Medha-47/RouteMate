@@ -28,3 +28,6 @@ app.include_router(admin_router)
 
 from app.trips import router as trips_router
 app.include_router(trips_router)
+
+from app.signup import router as signup_router
+app.include_router(signup_router)
