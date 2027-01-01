@@ -180,6 +180,8 @@ student1@demo.test, student2@demo.test and admin@demo.test. All demo data is mad
 | Aleti Manvika | Testing |
 | Margani Ritesh | Documentation |
 
+All four members contributed to Route Mate. The commits were pushed by Ganti Medha (Backend), so the Git history does not show each member's work separately.
+
 ## AI tool disclosure
 | Tool | Used for |
 |---|---|
