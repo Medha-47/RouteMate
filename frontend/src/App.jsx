@@ -94,8 +94,8 @@ export default function App() {
 
   return (
     <>
-      <header className={`sticky top-0 ${admin ? "" : "lg:static lg:mt-20"} z-10 bg-white border-b border-light-outline-variant`}>
-        <div className="max-w-6xl mx-auto px-page-margin py-2 flex items-center gap-gutter-sm">
+      <header className={`sticky top-0 z-10 bg-white border-b border-light-outline-variant`}>
+        <div className="max-w-6xl mx-auto px-page-margin py-2 lg:h-16 flex items-center gap-gutter-sm">
           <img src="/logo.png" alt="" className="w-8 h-8" />
           <span className="font-headline text-title-md">Route Mate</span>
           {admin && <span className="rounded bg-light-primary text-light-on-primary text-label-md px-3 py-1">Admin</span>}
@@ -106,13 +106,12 @@ export default function App() {
         </div>
       </header>
       <main className="w-full max-w-md md:max-w-3xl lg:max-w-6xl mx-auto px-page-margin pt-gutter-md pb-32 lg:pb-12 flex flex-col gap-gutter-lg">
-        <div className={`flex flex-col gap-gutter-lg w-full mx-auto ${admin || ["trips", "rides"].includes(page) ? "" : "lg:max-w-2xl"}`}>{content}</div>
+        <div className={`flex flex-col gap-gutter-lg w-full mx-auto ${admin || ["trips", "rides"].includes(page) ? "" : page === "post" || page === "trip" ? "lg:max-w-5xl" : "lg:max-w-md"}`}>{content}</div>
       </main>
-      {!admin && <nav className="fixed bottom-0 lg:bottom-auto lg:top-0 z-20 inset-x-0 bg-white border-t lg:border-t-0 lg:border-b border-light-outline-variant">
+      {!admin && <nav className="fixed bottom-0 lg:bottom-auto lg:top-0 z-20 inset-x-0 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 bg-white lg:bg-transparent border-t lg:border-t-0 border-light-outline-variant">
         <div className="max-w-md lg:max-w-6xl mx-auto flex items-center">
-          <span className="hidden lg:flex items-center gap-gutter-sm mr-auto font-headline text-headline-md"><img src="/logo.png" alt="" className="w-10 h-10" />Route Mate</span>
           {links.map(([key, label, icon]) => (
-            <a key={key} href={`#/${key}`} className={`flex-1 lg:flex-none lg:px-6 py-gutter-sm flex flex-col items-center text-label-sm ${page === key ? "text-light-primary" : "text-light-on-surface-variant"}`}>
+            <a key={key} href={`#/${key}`} className={`flex-1 lg:flex-none py-gutter-sm lg:h-16 lg:px-4 flex flex-col lg:flex-row lg:gap-2 justify-center items-center whitespace-nowrap text-label-sm lg:text-label-md ${page === key ? "text-light-primary" : "text-light-on-surface-variant"}`}>
               <Icon name={icon} />{label}
             </a>
           ))}

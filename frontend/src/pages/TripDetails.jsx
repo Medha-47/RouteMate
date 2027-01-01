@@ -21,7 +21,8 @@ export default function TripDetails({ token, id }) {
       {!trips && !message && <p>Loading...</p>}
       {trips && !t && <p className={card}>This trip is no longer available.</p>}
       {t && (
-        <>
+        <div className="flex flex-col gap-gutter-lg lg:grid lg:grid-cols-2 lg:items-start">
+          <div className="flex flex-col gap-gutter-lg">
           <article className={card}>
             <TripHead trip={t} right={<Badge>{t.seats_left} left</Badge>} />
             <p className="text-body-md">Departure {when(t.departs_at)}</p>
@@ -40,6 +41,8 @@ export default function TripDetails({ token, id }) {
           {pickups?.map((p, i) => (
             <p key={i} className={card}>{p.name} boards about {when(p.eta)} at {p.place}</p>
           ))}
+          </div>
+          <div className="flex flex-col gap-gutter-md">
           {t.needs_confirm && <button className={primary} onClick={() => send(`/trips/${t.id}/confirm`, "Seat confirmed")}>Confirm my seat</button>}
           {!t.joined && (
             <button className={primary} disabled={t.seats_left <= 0} onClick={join}>
@@ -52,7 +55,8 @@ export default function TripDetails({ token, id }) {
           </div>
           <button className={secondary} onClick={() => setReporting(true)}>🚩 Report this ride</button>
           {reporting && <ReportDialog token={token} tripId={t.id} onClose={() => setReporting(false)} />}
-        </>
+          </div>
+        </div>
       )}
     </>
   );

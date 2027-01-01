@@ -34,9 +34,12 @@ export default function PostTrip({ token }) {
   return (
     <>
       <Header title="Post a Ride" subtitle="Share cab details with students" back="trips" />
-      <form onSubmit={post} className="flex flex-col gap-gutter-md">
+      <form onSubmit={post} className="flex flex-col gap-gutter-md lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
+        <div className="flex flex-col gap-gutter-md">
         <PlacePicker token={token} label="Leaving from" placeholder="Choose pickup location" locate onPick={(p) => { setFrom(p); setOrigin(p ? p.name.slice(0, 80) : ""); }} />
         <PlacePicker token={token} label="Heading to" placeholder="Where's the plan?" onPick={(p) => { setTo(p); setDestination(p ? p.name.slice(0, 80) : ""); }} />
+        </div>
+        <div className="flex flex-col gap-gutter-md lg:bg-white lg:border lg:border-light-outline-variant lg:rounded-lg lg:p-6">
         <div className="grid grid-cols-2 gap-gutter-md">
           <label className="text-label-md">Date<input name="date" type="date" className={field} required /></label>
           <label className="text-label-md">Time<input name="time" type="time" className={field} required /></label>
@@ -76,6 +79,7 @@ export default function PostTrip({ token }) {
         <label className="text-label-md flex items-center gap-gutter-sm"><input type="checkbox" name="women" />Female-only ride</label>
         <Status message={note || message} />
         <button className={primary}>Post trip</button>
+        </div>
       </form>
     </>
   );
